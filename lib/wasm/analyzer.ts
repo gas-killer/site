@@ -75,7 +75,7 @@ export interface Replay {
   gasPrice: bigint
   // Seconds.
   timestamp: bigint
-  // The network's chain, which the transaction is checked to be on; callees may read it (CHAINID).
+  // The network's chain (checked against the transaction's own chain id when it has one); callees may read it (CHAINID).
   chainId: bigint
 }
 

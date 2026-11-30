@@ -4,7 +4,7 @@ import { AnalyzerError, chainIdFor, fetchTransactionInfo } from "@/lib/analyzer/
 const HASH = "0x" + "ab".repeat(32)
 
 /** An RPC that answers the three lookups fetchTransactionInfo makes, with the transaction naming `txChainId`. */
-function stubRpc(txChainId: string | undefined) {
+function stubRpc(txChainId: string | number | null | undefined) {
   const results: Record<string, unknown> = {
     eth_getTransactionReceipt: {
       blockNumber: "0x10",
@@ -48,6 +48,18 @@ describe("fetchTransactionInfo", () => {
   it("accepts a legacy transaction that names no chain", async () => {
     stubRpc(undefined)
     expect((await fetchTransactionInfo("http://rpc", HASH, 11_155_111n)).chainId).toBe(11_155_111n)
+  })
+
+  it("accepts a legacy transaction whose chain id is given as null or 0", async () => {
+    for (const id of [null, "0x0"]) {
+      stubRpc(id)
+      expect((await fetchTransactionInfo("http://rpc", HASH, 1n)).chainId).toBe(1n)
+    }
+  })
+
+  it("reads a chain id a node gives as a number", async () => {
+    stubRpc(1)
+    await expect(fetchTransactionInfo("http://rpc", HASH, 11_155_111n)).rejects.toMatchObject({ status: 502 })
   })
 
   it("refuses a transaction from another chain, as the RPC is on the wrong one", async () => {

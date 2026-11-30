@@ -73,8 +73,8 @@ export type TransactionInfo = {
   value: bigint
   // Seconds; callees replayed over the prestate may check block.timestamp.
   blockTimestamp: bigint
-  // The network's chain, which the transaction is checked to be on; callees replayed over the prestate may
-  // check block.chainid.
+  // The network's chain, checked against the transaction's own chain id when it has one (pre-EIP-155 legacy
+  // transactions don't); callees replayed over the prestate may check block.chainid.
   chainId: bigint
 }
 
@@ -85,7 +85,10 @@ export function chainIdFor(network: string): bigint {
   return chainId
 }
 
-/** `chainId` is the network's; a transaction that names another chain is refused, as the RPC is on the wrong one. */
+/**
+ * `chainId` is the network's. A transaction that names another chain is refused, as the RPC is on the wrong one; a
+ * pre-EIP-155 legacy transaction names none, so it is taken on trust.
+ */
 export async function fetchTransactionInfo(url: string, txHash: string, chainId: bigint): Promise<TransactionInfo> {
   // Receipts carry no value, so the transaction is fetched alongside.
   const [receipt, tx] = await Promise.all([
@@ -93,9 +96,9 @@ export async function fetchTransactionInfo(url: string, txHash: string, chainId:
     rpcResult(url, "eth_getTransactionByHash", [txHash]),
   ])
   if (!receipt || !tx) throw new AnalyzerError(404, "Transaction not found")
-  // Pre-EIP-155 legacy transactions carry no chain id.
-  if (typeof tx.chainId === "string" && /^0x[0-9a-fA-F]+$/.test(tx.chainId) && BigInt(tx.chainId) !== chainId) {
-    throw new AnalyzerError(502, `The RPC returned a transaction on chain ${BigInt(tx.chainId)}, not chain ${chainId}`)
+  const txChainId = chainIdOf(tx.chainId)
+  if (txChainId !== null && txChainId !== chainId) {
+    throw new AnalyzerError(502, `The RPC returned a transaction on chain ${txChainId}, not chain ${chainId}`)
   }
   const block = await rpcResult(url, "eth_getBlockByHash", [receipt.blockHash, false])
   if (!block) throw new AnalyzerError(404, "Transaction not found")
@@ -109,6 +112,18 @@ export async function fetchTransactionInfo(url: string, txHash: string, chainId:
     blockTimestamp: BigInt(block.timestamp),
     chainId,
   }
+}
+
+/** A transaction's chain id as the RPC gave it (hex, or a number from a non-standard node), or null for none or 0. */
+function chainIdOf(value: unknown): bigint | null {
+  if (value === null || value === undefined) return null
+  let id: bigint
+  try {
+    id = BigInt(String(value))
+  } catch {
+    throw new AnalyzerError(502, "Unexpected RPC response format")
+  }
+  return id === 0n ? null : id
 }
 
 async function rpcResult(url: string, method: string, params: unknown[]) {
