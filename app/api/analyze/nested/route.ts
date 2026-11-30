@@ -81,7 +81,7 @@ async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: n
         info.blockNumber,
         info.value,
         diff,
-        prestate ? { prestate, gasPrice: info.effectiveGasPrice, timestamp: info.blockTimestamp } : null,
+        prestate ? { prestate, gasPrice: info.effectiveGasPrice, timestamp: info.blockTimestamp, chainId: info.chainId } : null,
         deadline - Date.now(),
       )
       if (outcome.ok && outcome.result.replay_error) {

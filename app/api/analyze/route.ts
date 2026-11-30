@@ -184,7 +184,7 @@ async function fromTrace(
       info.value,
       // The analyzer seeds the diff into the origin's storage, so it refuses one without an origin.
       info.to ? prestateDiff : null,
-      prestate ? { prestate, gasPrice: info.effectiveGasPrice, timestamp: info.blockTimestamp } : null,
+      prestate ? { prestate, gasPrice: info.effectiveGasPrice, timestamp: info.blockTimestamp, chainId: info.chainId } : null,
       deadline - fetched,
     )
     // One line per struct-log analysis, for tuning MAX_TRACE_BYTES and the budget from real traffic.

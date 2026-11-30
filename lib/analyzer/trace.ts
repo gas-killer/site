@@ -72,13 +72,16 @@ export type TransactionInfo = {
   value: bigint
   // Seconds; callees replayed over the prestate may check block.timestamp.
   blockTimestamp: bigint
+  // The RPC's chain; callees replayed over the prestate may check block.chainid.
+  chainId: bigint
 }
 
 export async function fetchTransactionInfo(url: string, txHash: string): Promise<TransactionInfo> {
   // Receipts carry no value, so the transaction is fetched alongside.
-  const [receipt, tx] = await Promise.all([
+  const [receipt, tx, chainId] = await Promise.all([
     rpcResult(url, "eth_getTransactionReceipt", [txHash]),
     rpcResult(url, "eth_getTransactionByHash", [txHash]),
+    rpcResult(url, "eth_chainId", []),
   ])
   if (!receipt || !tx) throw new AnalyzerError(404, "Transaction not found")
   const block = await rpcResult(url, "eth_getBlockByHash", [receipt.blockHash, false])
@@ -91,6 +94,7 @@ export async function fetchTransactionInfo(url: string, txHash: string): Promise
     effectiveGasPrice: BigInt(receipt.effectiveGasPrice ?? 0),
     value: BigInt(tx.value ?? 0),
     blockTimestamp: BigInt(block.timestamp),
+    chainId: BigInt(chainId),
   }
 }
 
