@@ -1,4 +1,5 @@
 import "server-only"
+import { NETWORKS } from "@/lib/networks"
 
 export const DEFAULT_ESTIMATOR_ADDRESS = "0xd682Fe2ee8bdd59fdcCc5a4962FD98c20Ef47290"
 
@@ -72,18 +73,30 @@ export type TransactionInfo = {
   value: bigint
   // Seconds; callees replayed over the prestate may check block.timestamp.
   blockTimestamp: bigint
-  // The RPC's chain; callees replayed over the prestate may check block.chainid.
+  // The network's chain, which the transaction is checked to be on; callees replayed over the prestate may
+  // check block.chainid.
   chainId: bigint
 }
 
-export async function fetchTransactionInfo(url: string, txHash: string): Promise<TransactionInfo> {
+/** The chain id of a configured network, from lib/networks. */
+export function chainIdFor(network: string): bigint {
+  const chainId = NETWORKS.find((n) => n.id === network)?.chainId
+  if (chainId === undefined) throw new AnalyzerError(400, `Unknown network: ${network}`)
+  return chainId
+}
+
+/** `chainId` is the network's; a transaction that names another chain is refused, as the RPC is on the wrong one. */
+export async function fetchTransactionInfo(url: string, txHash: string, chainId: bigint): Promise<TransactionInfo> {
   // Receipts carry no value, so the transaction is fetched alongside.
-  const [receipt, tx, chainId] = await Promise.all([
+  const [receipt, tx] = await Promise.all([
     rpcResult(url, "eth_getTransactionReceipt", [txHash]),
     rpcResult(url, "eth_getTransactionByHash", [txHash]),
-    rpcResult(url, "eth_chainId", []),
   ])
   if (!receipt || !tx) throw new AnalyzerError(404, "Transaction not found")
+  // Pre-EIP-155 legacy transactions carry no chain id.
+  if (typeof tx.chainId === "string" && /^0x[0-9a-fA-F]+$/.test(tx.chainId) && BigInt(tx.chainId) !== chainId) {
+    throw new AnalyzerError(502, `The RPC returned a transaction on chain ${BigInt(tx.chainId)}, not chain ${chainId}`)
+  }
   const block = await rpcResult(url, "eth_getBlockByHash", [receipt.blockHash, false])
   if (!block) throw new AnalyzerError(404, "Transaction not found")
   return {
@@ -94,7 +107,7 @@ export async function fetchTransactionInfo(url: string, txHash: string): Promise
     effectiveGasPrice: BigInt(receipt.effectiveGasPrice ?? 0),
     value: BigInt(tx.value ?? 0),
     blockTimestamp: BigInt(block.timestamp),
-    chainId: BigInt(chainId),
+    chainId,
   }
 }
 
