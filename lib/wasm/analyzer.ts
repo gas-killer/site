@@ -75,6 +75,8 @@ export interface Replay {
   gasPrice: bigint
   // Seconds.
   timestamp: bigint
+  // The network's chain (checked against the transaction's own chain id when it has one); callees may read it (CHAINID).
+  chainId: bigint
 }
 
 export interface NestedResponse {
@@ -188,8 +190,8 @@ export function analyzePrestate(
 
 function replayData(replay: Replay | null) {
   return replay
-    ? { prestate: replay.prestate, gasPrice: replay.gasPrice.toString(), blockTimestamp: replay.timestamp }
-    : { prestate: null, gasPrice: null, blockTimestamp: null }
+    ? { prestate: replay.prestate, gasPrice: replay.gasPrice.toString(), blockTimestamp: replay.timestamp, chainId: replay.chainId }
+    : { prestate: null, gasPrice: null, blockTimestamp: null, chainId: null }
 }
 
 async function runWorker<T>(data: object, transferList: ArrayBuffer[], timeoutMs: number): Promise<T | Failure> {

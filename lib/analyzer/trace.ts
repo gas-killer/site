@@ -1,4 +1,5 @@
 import "server-only"
+import { NETWORKS } from "@/lib/networks"
 
 export const DEFAULT_ESTIMATOR_ADDRESS = "0xd682Fe2ee8bdd59fdcCc5a4962FD98c20Ef47290"
 
@@ -72,15 +73,33 @@ export type TransactionInfo = {
   value: bigint
   // Seconds; callees replayed over the prestate may check block.timestamp.
   blockTimestamp: bigint
+  // The network's chain, checked against the transaction's own chain id when it has one (pre-EIP-155 legacy
+  // transactions don't); callees replayed over the prestate may check block.chainid.
+  chainId: bigint
 }
 
-export async function fetchTransactionInfo(url: string, txHash: string): Promise<TransactionInfo> {
+/** The chain id of a configured network, from lib/networks. */
+export function chainIdFor(network: string): bigint {
+  const chainId = NETWORKS.find((n) => n.id === network)?.chainId
+  if (chainId === undefined) throw new AnalyzerError(400, `Unknown network: ${network}`)
+  return chainId
+}
+
+/**
+ * `chainId` is the network's. A transaction that names another chain is refused, as the RPC is on the wrong one; a
+ * pre-EIP-155 legacy transaction names none, so it is taken on trust.
+ */
+export async function fetchTransactionInfo(url: string, txHash: string, chainId: bigint): Promise<TransactionInfo> {
   // Receipts carry no value, so the transaction is fetched alongside.
   const [receipt, tx] = await Promise.all([
     rpcResult(url, "eth_getTransactionReceipt", [txHash]),
     rpcResult(url, "eth_getTransactionByHash", [txHash]),
   ])
   if (!receipt || !tx) throw new AnalyzerError(404, "Transaction not found")
+  const txChainId = chainIdOf(tx.chainId)
+  if (txChainId !== null && txChainId !== chainId) {
+    throw new AnalyzerError(502, `The RPC returned a transaction on chain ${txChainId}, not chain ${chainId}`)
+  }
   const block = await rpcResult(url, "eth_getBlockByHash", [receipt.blockHash, false])
   if (!block) throw new AnalyzerError(404, "Transaction not found")
   return {
@@ -91,7 +110,20 @@ export async function fetchTransactionInfo(url: string, txHash: string): Promise
     effectiveGasPrice: BigInt(receipt.effectiveGasPrice ?? 0),
     value: BigInt(tx.value ?? 0),
     blockTimestamp: BigInt(block.timestamp),
+    chainId,
   }
+}
+
+/** A transaction's chain id as the RPC gave it (hex, or a number from a non-standard node), or null for none or 0. */
+function chainIdOf(value: unknown): bigint | null {
+  if (value === null || value === undefined) return null
+  let id: bigint
+  try {
+    id = BigInt(String(value))
+  } catch {
+    throw new AnalyzerError(502, "Unexpected RPC response format")
+  }
+  return id === 0n ? null : id
 }
 
 async function rpcResult(url: string, method: string, params: unknown[]) {

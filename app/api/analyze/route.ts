@@ -7,6 +7,7 @@ import {
   fetchPrestate,
   fetchPrestateTraces,
   fetchTrace,
+  chainIdFor,
   fetchTransactionInfo,
   type PrestateTraces,
   rpcUrlFor,
@@ -58,7 +59,7 @@ async function analyze(request: NextRequest, run: AnalyzerRun, deadline: number)
     const url = rpcUrlFor(network)
     // Fetched alongside the receipt since they need only the hash; any failure just means the full trace.
     const [info, prestate] = await Promise.all([
-      fetchTransactionInfo(url, txHash),
+      fetchTransactionInfo(url, txHash, chainIdFor(network)),
       fetchPrestateTraces(url, txHash).catch((e: unknown) => (e instanceof Error ? e.message : String(e))),
     ])
     run.target = info.to
@@ -184,7 +185,7 @@ async function fromTrace(
       info.value,
       // The analyzer seeds the diff into the origin's storage, so it refuses one without an origin.
       info.to ? prestateDiff : null,
-      prestate ? { prestate, gasPrice: info.effectiveGasPrice, timestamp: info.blockTimestamp } : null,
+      prestate ? { prestate, gasPrice: info.effectiveGasPrice, timestamp: info.blockTimestamp, chainId: info.chainId } : null,
       deadline - fetched,
     )
     // One line per struct-log analysis, for tuning MAX_TRACE_BYTES and the budget from real traffic.

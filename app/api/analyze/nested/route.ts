@@ -9,6 +9,7 @@ import {
   fetchPrestate,
   fetchPrestateDiff,
   fetchTrace,
+  chainIdFor,
   fetchTransactionInfo,
   rpcUrlFor,
   traceTooLarge,
@@ -60,7 +61,7 @@ async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: n
     // The diff seeds the starting state; without it every write is priced as one to an empty slot. The
     // full prestate lets the callees outside the tree run their own code instead.
     const [info, diff, prestate] = await Promise.all([
-      fetchTransactionInfo(url, txHash),
+      fetchTransactionInfo(url, txHash, chainIdFor(network)),
       fetchPrestateDiff(url, txHash).catch(() => null),
       fetchPrestate(url, txHash).catch(() => null),
     ])
@@ -81,7 +82,7 @@ async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: n
         info.blockNumber,
         info.value,
         diff,
-        prestate ? { prestate, gasPrice: info.effectiveGasPrice, timestamp: info.blockTimestamp } : null,
+        prestate ? { prestate, gasPrice: info.effectiveGasPrice, timestamp: info.blockTimestamp, chainId: info.chainId } : null,
         deadline - Date.now(),
       )
       if (outcome.ok && outcome.result.replay_error) {
