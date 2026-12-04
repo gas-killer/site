@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // Each RPC client fetchRecent creates is one of these fakes, in creation order.
-type Fake = { logs?: { generation: bigint; block: bigint }[]; fail?: string }
+type Fake = { logs?: { generation: bigint; block: bigint }[]; fail?: string; receiptsFail?: string }
 const rpcs: Fake[] = []
 let created = 0
 
@@ -23,7 +23,11 @@ vi.mock("viem", async (importOriginal) => {
           (rpc().logs ?? [])
             .filter((l) => l.block >= fromBlock && l.block <= toBlock)
             .map((l) => ({ args: { generation: l.generation }, blockNumber: l.block, transactionHash: `0x${l.block.toString(16).padStart(64, "0")}` })),
-        getTransactionReceipt: async () => ({ gasUsed: 21_000n }),
+        getTransactionReceipt: async () => {
+          const r = rpc()
+          if (r.receiptsFail) throw new Error(r.receiptsFail)
+          return { gasUsed: 21_000n }
+        },
         getBlock: async () => ({ timestamp: 1_700_000_000n }),
       }
     },
@@ -41,6 +45,7 @@ const set = (...fakes: Fake[]) => {
 
 describe("fetchRecent", () => {
   beforeEach(() => vi.spyOn(console, "warn").mockImplementation(() => {}))
+  afterEach(() => vi.restoreAllMocks())
 
   it("answers complete once an RPC's newest run reaches the board", async () => {
     set(...Array.from({ length: RPC_COUNT }, () => ({ logs: [{ generation: 1n, block: LIFE_DEPLOY_BLOCK + 10n }] })))
@@ -60,6 +65,19 @@ describe("fetchRecent", () => {
     const { rows, complete } = await fetchRecent(2n)
     expect(complete).toBe(false)
     expect(rows.map((r) => r.gen)).toEqual(["1"])
+  })
+
+  // Runs whose receipts can't be read are a failure, not an empty history.
+  it("fails when every RPC found runs but couldn't read their receipts", async () => {
+    set(
+      ...Array.from({ length: RPC_COUNT }, (_, i) => ({
+        // A block no other test uses: fetchRecent caches receipts by transaction hash.
+        logs: [{ generation: 1n, block: LIFE_DEPLOY_BLOCK + 20n }],
+        receiptsFail: `rpc ${i} receipt timeout`,
+      })),
+    )
+    await expect(fetchRecent(1n)).rejects.toThrow(`rpc ${RPC_COUNT - 1} receipt timeout`)
+    await expect(fetchRecent(2n)).rejects.toThrow(`rpc ${RPC_COUNT - 1}`)
   })
 
   it("still fails when no RPC answered at all", async () => {

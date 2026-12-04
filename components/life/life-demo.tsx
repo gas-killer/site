@@ -7,6 +7,7 @@ import { createPublicClient, fallback, http, parseEventLogs, type Hex } from "vi
 import { mainnet, sepolia } from "viem/chains"
 import { draw, population, unpack, SIZE, type Cells } from "@/lib/life/board"
 import type { RecentRow as RecentRowJson } from "@/lib/life/recent"
+import { nextRecentView, type RecentView } from "@/lib/life/recent-view"
 import {
   BLOCK_GAS_LIMIT,
   ETHERSCAN,
@@ -72,6 +73,8 @@ export function LifeDemo({ viewer, how }: { viewer: LifeViewer; how: ReactNode }
   const runningRef = useRef(false)
   // The list lags the board: the RPC hadn't indexed the newest run yet, so it's fetched again.
   const recentBehindRef = useRef(false)
+  // Consecutive empty answers while the board is ahead; see nextRecentView.
+  const emptyBehindRef = useRef(0)
   // This page's settled runs, newest first, shown until the server's scan (two blocks short of head) includes them.
   const settledRef = useRef<RecentRow[]>([])
 
@@ -84,7 +87,7 @@ export function LifeDemo({ viewer, how }: { viewer: LifeViewer; how: ReactNode }
   const [compareGens, setCompareGens] = useState<Generations>(1)
   const [lastGkGas, setLastGkGas] = useState<number>()
   const [prices, setPrices] = useState<{ gasWei?: bigint; ethUsd?: number }>({})
-  const [recent, setRecent] = useState<RecentRow[] | "loading" | "error">("loading")
+  const [recent, setRecent] = useState<RecentView<RecentRow>>("loading")
 
   /** Returns true when the board changed since the last load. */
   const loadBoard = useCallback(async (highlight = false) => {
@@ -113,9 +116,9 @@ export function LifeDemo({ viewer, how }: { viewer: LifeViewer; how: ReactNode }
       recentBehindRef.current = behind
       settledRef.current = settledRef.current.filter((r) => r.gen > newest)
       const shown = [...settledRef.current, ...rows].slice(0, 8)
-      // An empty answer while the board is ahead means the scan hasn't seen the runs yet, not that there are
-      // none: keep what's shown (or "Loading…") until the next poll catches up.
-      setRecent((prev) => (shown.length || !behind ? shown : prev === "error" ? "loading" : prev))
+      const streak = shown.length === 0 && behind ? emptyBehindRef.current + 1 : 0
+      emptyBehindRef.current = streak
+      setRecent((prev) => nextRecentView(prev, shown, behind, streak))
       if (rows[0]) setLastGkGas((gas) => gas ?? Number(rows[0].gasUsed))
     } catch (err) {
       console.warn("recent runs failed", err)
