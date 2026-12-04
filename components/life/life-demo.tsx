@@ -109,9 +109,13 @@ export function LifeDemo({ viewer, how }: { viewer: LifeViewer; how: ReactNode }
         (await client.readContract({ address: LIFE_ADDRESS, abi: LIFE_ABI, functionName: "generation" }))
       const rows = await fetchRecent(generation)
       const newest = rows[0]?.gen ?? 0n
-      recentBehindRef.current = newest < (generationRef.current ?? generation)
+      const behind = newest < (generationRef.current ?? generation)
+      recentBehindRef.current = behind
       settledRef.current = settledRef.current.filter((r) => r.gen > newest)
-      setRecent([...settledRef.current, ...rows].slice(0, 8))
+      const shown = [...settledRef.current, ...rows].slice(0, 8)
+      // An empty answer while the board is ahead means the scan hasn't seen the runs yet, not that there are
+      // none: keep what's shown (or "Loading…") until the next poll catches up.
+      setRecent((prev) => (shown.length || !behind ? shown : prev === "error" ? "loading" : prev))
       if (rows[0]) setLastGkGas((gas) => gas ?? Number(rows[0].gasUsed))
     } catch (err) {
       console.warn("recent runs failed", err)

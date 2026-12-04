@@ -25,14 +25,18 @@ const receiptCache = new Map<Hex, { gasUsed: bigint; timestamp: bigint }>()
 /**
  * The latest runs, newest first. `atLeast` is the generation the page's board shows: an RPC whose
  * newest run is older than that is lagging or dropping logs, so the next one is tried. If none has
- * caught up, the best partial answer comes back with `complete: false`.
+ * caught up, the best partial answer comes back with `complete: false`. That answer can be empty, e.g. the
+ * contract's first run is still in the newest blocks, which the scan leaves out. It throws only when no
+ * RPC answered at all.
  */
 export async function fetchRecent(atLeast: bigint): Promise<{ rows: RecentRow[]; complete: boolean }> {
   let partial: RecentRow[] | undefined
+  let answered = false
   let lastErr: unknown
   for (const [i, client] of clients.entries()) {
     try {
       const all = await fetchSteppedLogs(client)
+      answered = true
       const newest = all[0]?.args.generation ?? 0n
       if (newest >= atLeast) return { rows: await rowsFrom(client, all), complete: true }
       if (!partial && all.length > 0) partial = await rowsFrom(client, all)
@@ -42,7 +46,8 @@ export async function fetchRecent(atLeast: bigint): Promise<{ rows: RecentRow[];
       lastErr = err
     }
   }
-  if (partial) return { rows: partial, complete: false }
+  // Behind the board is not an error: the newest run just isn't visible to the scan yet.
+  if (partial || answered) return { rows: partial ?? [], complete: false }
   throw lastErr
 }
 
