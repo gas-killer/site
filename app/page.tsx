@@ -2,7 +2,7 @@ import { Header } from "@/components/header"
 import { ArchitectureDiagram } from "@/components/architecture-diagram"
 import Image from "next/image"
 import Link from "next/link"
-import { protocols } from "collections/server"
+import { listedProtocols as protocols } from "@/lib/protocols"
 
 // A glider on a small grid, echoing the /life board.
 function LifeGlyph() {

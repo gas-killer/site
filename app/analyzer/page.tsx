@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
-import { protocols } from "collections/server"
+import { listedProtocols as protocols } from "@/lib/protocols"
 import { AnalyzerLoader } from "@/components/analyzer/analyzer-loader"
 import { EXAMPLE_ANALYSES, type ExampleSummary } from "@/lib/analyzer-examples"
 import { gasKillerEstimate, savedPercent } from "@/lib/analyzer-utils"

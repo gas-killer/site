@@ -20,19 +20,13 @@ export interface ExampleSummary {
   percent: number
 }
 
-// Each loads as its own chunk, so the analyzer page only fetches the one a visitor opens. Aztec's trace is
-// too large for the analyzer, so it has none.
+// Each loads as its own chunk, so the analyzer page only fetches the one a visitor opens. Only listed protocols
+// have one (`listed` in source.config.ts); Aztec's trace is too large for the analyzer, so it has none.
 export const EXAMPLE_ANALYSES: Record<string, () => Promise<ExampleAnalysis>> = {
-  aave: () => import("@/content/analyzer-examples/aave.json").then(asExample),
-  alchemix: () => import("@/content/analyzer-examples/alchemix.json").then(asExample),
   axelar: () => import("@/content/analyzer-examples/axelar.json").then(asExample),
-  derive: () => import("@/content/analyzer-examples/derive.json").then(asExample),
-  morpho: () => import("@/content/analyzer-examples/morpho.json").then(asExample),
-  polygon: () => import("@/content/analyzer-examples/polygon.json").then(asExample),
   "privacy-pools": () => import("@/content/analyzer-examples/privacy-pools.json").then(asExample),
   railgun: () => import("@/content/analyzer-examples/railgun.json").then(asExample),
   securitize: () => import("@/content/analyzer-examples/securitize.json").then(asExample),
-  yieldnest: () => import("@/content/analyzer-examples/yieldnest.json").then(asExample),
 }
 
 function asExample(mod: { default: unknown }): ExampleAnalysis {
