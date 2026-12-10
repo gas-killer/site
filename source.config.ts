@@ -31,6 +31,9 @@ export const protocols = defineCollections({
     owned: z.string().optional(),
     // False when the browser analyzer can't run the transaction yet.
     analyzer: z.boolean().default(true),
+    // False takes the protocol off the site (its homepage card, its page and its analyzer example) while its
+    // figure doesn't hold up under the current analyzer. The page stays here for when it's measured again.
+    listed: z.boolean().default(true),
   }),
 })
 

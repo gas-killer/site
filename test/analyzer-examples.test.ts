@@ -21,8 +21,8 @@ describe("example analyses", () => {
   })
 
   it("prices the saving as the protocol page reports it", async () => {
-    const { response, nested } = await EXAMPLE_ANALYSES.aave()
-    expect(response.tx.gasUsed - gasKillerEstimate(response.result, nested?.analysis)).toBe(405_515)
+    const { response, nested } = await EXAMPLE_ANALYSES["privacy-pools"]()
+    expect(response.tx.gasUsed - gasKillerEstimate(response.result, nested?.analysis)).toBe(268_015)
   })
 
   it("counts what nesting gains over the target alone", async () => {

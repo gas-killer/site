@@ -3,15 +3,15 @@ network: "ethereum"
 title: "Gas Killer × Axelar"
 name: "Axelar"
 area: "Bridging"
-saving: 37
+saving: 33
 fn: "Gateway execute"
 tx: "0x5c2f7ca332352d4d7c14ca04f79bef27775c6fc760045809d1b3ff72f923a345"
 gasUsed: 285629
-saved: 105880
+saved: 94393
 owned: "0xe3b83f79fbf01b25659f8a814945ab82186a8ad0"
-description: "Gas Killer could cut the gas cost of the Axelar Gateway's execute by 22–37%."
+description: "Gas Killer could cut the gas cost of the Axelar Gateway's execute by 20–33%."
 ---
-Gas Killer could cut the gas cost of the Axelar Gateway's `execute` by **22–37%**, about 92,000–107,000 gas on each call. Each `execute` approves a batch of cross-chain messages after checking validator signatures. We measured this on real Ethereum mainnet calls in October 2026. The Gateway received 137 `execute` calls in one day.
+Gas Killer could cut the gas cost of the Axelar Gateway's `execute` by **20–33%**, about 82,000–95,000 gas on each call. Each `execute` approves a batch of cross-chain messages after checking validator signatures. We measured this on real Ethereum mainnet calls from October 2026. The Gateway received 137 `execute` calls in one day.
 
 ## What we measured
 
@@ -19,8 +19,8 @@ All five calls we measured save gas.
 
 | Transaction | Function | Gas today | Gas saved | Saving |
 | --- | --- | --: | --: | --: |
-| [0x5c2f7ca3…](https://etherscan.io/tx/0x5c2f7ca332352d4d7c14ca04f79bef27775c6fc760045809d1b3ff72f923a345) | `execute` | 285,629 | 105,880 | **37.07%** |
-| [0x44d96e5f…](https://etherscan.io/tx/0x44d96e5f0b6a62c78c0ec4baeee8419e63ab45ee7cae2908bff0b4080ccf09a1) | `execute` | 288,648 | 106,762 | **36.99%** |
-| [0x1b32c4f8…](https://etherscan.io/tx/0x1b32c4f88c6c6cd227dc3baa9ff0b969856b22168d5b307546a4440afc0df0a0) | `execute` | 288,900 | 106,714 | **36.94%** |
-| [0xd3240dc3…](https://etherscan.io/tx/0xd3240dc31bbd2aa3441fe38db2b0f7096a522f0b47acf8f6e9ab245959ef4e58) | `execute` | 350,580 | 98,372 | **28.06%** |
-| [0xf22581da…](https://etherscan.io/tx/0xf22581da072028a061f0edac8ad66cb832e0b306bc7c8bf878a87977452ccbf4) | `execute` | 417,149 | 92,445 | **22.16%** |
+| [0x5c2f7ca3…](https://etherscan.io/tx/0x5c2f7ca332352d4d7c14ca04f79bef27775c6fc760045809d1b3ff72f923a345) | `execute` | 285,629 | 94,393 | **33.05%** |
+| [0x44d96e5f…](https://etherscan.io/tx/0x44d96e5f0b6a62c78c0ec4baeee8419e63ab45ee7cae2908bff0b4080ccf09a1) | `execute` | 288,648 | 95,262 | **33.00%** |
+| [0x1b32c4f8…](https://etherscan.io/tx/0x1b32c4f88c6c6cd227dc3baa9ff0b969856b22168d5b307546a4440afc0df0a0) | `execute` | 288,900 | 95,226 | **32.96%** |
+| [0xd3240dc3…](https://etherscan.io/tx/0xd3240dc31bbd2aa3441fe38db2b0f7096a522f0b47acf8f6e9ab245959ef4e58) | `execute` | 350,580 | 86,935 | **24.80%** |
+| [0xf22581da…](https://etherscan.io/tx/0xf22581da072028a061f0edac8ad66cb832e0b306bc7c8bf878a87977452ccbf4) | `execute` | 417,149 | 81,718 | **19.59%** |
