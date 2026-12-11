@@ -41,6 +41,12 @@ npm run dev
 
 RPC URLs are used server-side only and are never exposed to the browser: `/api/analyze` fetches the trace and runs the WASM analyzer on the server. At least one must be set for the analyzer to function.
 
+## Dormant service
+
+The Gas Killer router and operators are shut down for now. `SERVICE_DORMANT` in `lib/service-status.ts` drives the docs banner, the dormant notices on pages that call the router, the sidebar badges and the API playground's send button. API key issuance and the `/life` run route were removed outright; they're in git history.
+
+`/life` is an archive: the final board and every run are in `lib/life/snapshot.json`. If the board ever moves again, refresh it with `node scripts/snapshot-life.mjs` (set `RPC_SEPOLIA` to use your own RPC).
+
 ## Scripts
 
 | Script | Description |

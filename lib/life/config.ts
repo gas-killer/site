@@ -1,9 +1,6 @@
-// Values shared by the /life page and its run route.
+// Values for the archived /life page. The board and its runs are in snapshot.json (scripts/snapshot-life.mjs).
 
-export const CHAIN_ID = 11155111;
 export const LIFE_ADDRESS = "0x7AAcf40022C51505DcF855565a5828B2607677a1" as const;
-/** Block the contract was deployed in; recent-run log scans start here. */
-export const LIFE_DEPLOY_BLOCK = 12210675n;
 
 export const ETHERSCAN = "https://sepolia.etherscan.io";
 
@@ -18,35 +15,3 @@ export const BLOCK_GAS_LIMIT = 60_000_000;
  */
 export const NAIVE_GAS = { 1: 16_573_354, 2: 32_988_204 } as const;
 export type Generations = keyof typeof NAIVE_GAS;
-
-export const LIFE_ABI = [
-  {
-    type: "function",
-    name: "getBoard",
-    stateMutability: "view",
-    inputs: [],
-    outputs: [{ name: "out", type: "uint256[16]" }],
-  },
-  {
-    type: "function",
-    name: "generation",
-    stateMutability: "view",
-    inputs: [],
-    outputs: [{ name: "", type: "uint256" }],
-  },
-  {
-    type: "function",
-    name: "step",
-    stateMutability: "nonpayable",
-    inputs: [{ name: "generations", type: "uint32" }],
-    outputs: [],
-  },
-  {
-    type: "event",
-    name: "GenerationStepped",
-    inputs: [
-      { name: "generation", type: "uint256", indexed: true },
-      { name: "boardHash", type: "bytes32", indexed: false },
-    ],
-  },
-] as const;

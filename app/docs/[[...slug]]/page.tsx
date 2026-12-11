@@ -12,6 +12,7 @@ import type { Metadata } from "next"
 import { getMDXComponents } from "@/components/mdx"
 import { openapi } from "@/lib/openapi"
 import { OpenAPIPage } from "@/components/api-page"
+import { DormantCallout, dormantNotice } from "@/lib/docs-dormant"
 
 export default async function Page(props: {
   params: Promise<{ slug?: string[] }>
@@ -21,6 +22,7 @@ export default async function Page(props: {
   if (!page) notFound()
 
   const MDX = page.data.body
+  const notice = dormantNotice(page)
 
   // Previous/next come from the unmodified tree: the sidebar tree appends
   // secondary links, which `findNeighbour` would otherwise treat as pages.
@@ -35,6 +37,7 @@ export default async function Page(props: {
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>
+        {notice && <DormantCallout notice={notice} />}
         <MDX
           components={getMDXComponents({
             a: createRelativeLink(source, page),

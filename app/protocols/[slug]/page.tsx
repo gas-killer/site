@@ -112,10 +112,10 @@ export default async function ProtocolPage({ params }: Props) {
             <MDX />
           </article>
 
-          {/* Reading is open to everyone; these need a free account. */}
+          {/* Reading is open to everyone; the analyzer needs a free account. */}
           <section className="card-poster !p-8 space-y-6">
             <div className="space-y-2">
-              <p className="text-xs uppercase tracking-widest text-zinc-500">Free Gas Killer account</p>
+              <p className="text-xs uppercase tracking-widest text-zinc-500">Next steps</p>
               <h2 className="text-2xl md:text-3xl font-bold text-white">Try it yourself.</h2>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
@@ -124,8 +124,8 @@ export default async function ProtocolPage({ params }: Props) {
               ) : (
                 <Cta href="/analyzer" title="Analyze a transaction" body="This one's trace is too large for the browser analyzer for now. Try one of yours." />
               )}
-              <Cta href="/signup?next=/dashboard" title="Get an API key" body="Submit your own contract's transactions to Gas Killer's operators." />
-              <Cta href="/#demo" title="Try the live demos" body="Private ETH payments and the Game of Life, settled by Gas Killer on Sepolia." />
+              <Cta href="/docs/solidity/integrate" title="Read the integration guide" body="One import and one modifier: how a contract opts into Gas Killer." />
+              <Cta href="/life" title="See the archived demo" body="The Game of Life as Gas Killer settled it on Sepolia, every run still on chain." />
             </div>
           </section>
         </div>

@@ -25,15 +25,10 @@ const nextConfig = {
     return [
       { source: "/bash", destination: installer, permanent: false },
       { source: "/install.sh", destination: installer, permanent: false },
-    ]
-  },
-  // The private ETH demo (gas-killer/anon) is its own Vercel app, proxied so it stays on gaskiller.xyz/anon. It serves
-  // itself under /anon and calls its API at /anon/api, so it never reaches this site's /api.
-  async rewrites() {
-    const anon = "https://gas-killer-anon.vercel.app"
-    return [
-      { source: "/anon", destination: `${anon}/anon` },
-      { source: "/anon/:path*", destination: `${anon}/anon/:path*` },
+      // The private ETH demo (gas-killer/anon) used to be proxied here; it's gone with the service, so old links
+      // land on the homepage. Temporary, so browsers don't cache it if a demo comes back at /anon.
+      { source: "/anon", destination: "/", permanent: false },
+      { source: "/anon/:path*", destination: "/", permanent: false },
     ]
   },
 }

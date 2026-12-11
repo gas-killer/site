@@ -1,15 +1,11 @@
 import { randomUUID } from "node:crypto"
-import { headers } from "next/headers"
 import { NextRequest } from "next/server"
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
-import { startMockRouter } from "./support/router"
+import { afterAll, describe, expect, it, vi } from "vitest"
 
-vi.mock("next/headers", () => ({ headers: vi.fn() }))
 vi.mock("@/lib/email", () => ({ sendSignInEmail: vi.fn() }))
 
 const { auth } = await import("@/lib/auth")
 const { sendSignInEmail } = await import("@/lib/email")
-const keys = await import("@/app/api/keys/route")
 const analyze = await import("@/app/api/analyze/route")
 const { db } = await import("@/lib/db")
 
@@ -36,9 +32,11 @@ function authRequest(path: string, init: { method?: string; body?: unknown; cook
   )
 }
 
-async function requestKey(cookie: string) {
-  vi.mocked(headers).mockResolvedValue(new Headers({ cookie }) as Awaited<ReturnType<typeof headers>>)
-  return keys.POST()
+/** The signed-in user's email, or null when the session is gone. Uncached, as the analyzer reads it. */
+async function sessionEmail(cookie: string): Promise<string | null> {
+  const res = await authRequest("/get-session?disableCookieCache=true", { cookie })
+  const body = (await res.json()) as { user?: { email: string } } | null
+  return body?.user?.email ?? null
 }
 
 function analyzeTx(cookie: string) {
@@ -57,19 +55,11 @@ function analyzeTx(cookie: string) {
  * verify calls `revokeUnprovenAccountAccess`), so this guards a `better-auth` upgrade changing it.
  */
 describe("a session from before the email was confirmed", () => {
-  let router: Awaited<ReturnType<typeof startMockRouter>>
-
-  beforeAll(async () => {
-    router = await startMockRouter(process.env.ADMIN_KEY!)
-    process.env.ROUTER_URL = router.url
-  })
-
   afterAll(async () => {
-    await router?.close()
     await db.$client.end()
   })
 
-  it("can't mint an API key or analyze once the owner confirms", async () => {
+  it("can't analyze, or stay signed in, once the owner confirms", async () => {
     const email = `owner-${randomUUID()}@example.com`
 
     const signUp = await authRequest("/sign-up/email-only", { method: "POST", body: { email } })
@@ -77,7 +67,7 @@ describe("a session from before the email was confirmed", () => {
     expect(await signUp.json()).toEqual({ created: true })
     const attacker = cookiesFrom(signUp)
 
-    expect((await requestKey(attacker)).status).toBe(403)
+    expect(await sessionEmail(attacker)).toBe(email)
     expect((await analyzeTx(attacker)).status).toBe(403)
 
     const sent = await authRequest("/sign-in/magic-link", {
@@ -93,13 +83,8 @@ describe("a session from before the email was confirmed", () => {
     expect(verified.headers.get("location")).not.toContain("error")
     const owner = cookiesFrom(verified)
 
-    expect((await requestKey(attacker)).status).toBe(401)
+    expect(await sessionEmail(attacker)).toBeNull()
     expect([401, 403]).toContain((await analyzeTx(attacker)).status)
-    expect(router.minted).toHaveLength(0)
-
-    const issued = await requestKey(owner)
-    expect(issued.status).toBe(201)
-    expect(router.minted).toHaveLength(1)
-    expect(router.minted[0].label).toMatch(/^user:/)
+    expect(await sessionEmail(owner)).toBe(email)
   })
 })

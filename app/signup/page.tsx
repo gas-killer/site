@@ -8,7 +8,7 @@ import { safeNextPath } from "@/lib/safe-redirect"
 
 export const metadata: Metadata = {
   title: "Sign Up | Gas Killer",
-  description: "Create a Gas Killer account to use the gas analyzer and request an API key.",
+  description: "Create a Gas Killer account to use the Gas Analyzer.",
 }
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
@@ -18,7 +18,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   return (
     <AccountShell
       title="Create your account."
-      intro="All we need is your email. Confirm it to request an API key and start submitting tasks."
+      intro="All we need is your email. Confirm it to start analyzing transactions."
     >
       <SignupForm next={target} />
     </AccountShell>

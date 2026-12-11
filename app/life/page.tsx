@@ -1,11 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { headers } from "next/headers"
 import { JetBrains_Mono } from "next/font/google"
 import { Header } from "@/components/header"
 import { CloseDialogButton, CodeBlock, InfoDialog } from "@/components/life/info-dialog"
-import { LifeDemo, type LifeViewer } from "@/components/life/life-demo"
-import { auth } from "@/lib/auth"
+import { LifeArchive } from "@/components/life/life-archive"
 import { ETHERSCAN, LIFE_ADDRESS, NAIVE_GAS, TX_GAS_CAP } from "@/lib/life/config"
 import "./life.css"
 
@@ -16,7 +14,7 @@ const TITLE = "Turetzky's Game of Life"
 export const metadata: Metadata = {
   title: `${TITLE} | Gas Killer`,
   description:
-    "The Game of Life computed in Solidity on Sepolia. One generation costs 16.6M gas as a normal transaction. Gas Killer settles it for a fraction.",
+    "The Game of Life computed in Solidity on Sepolia. One generation costs 16.6M gas as a normal transaction. Gas Killer settled it for a fraction. Archived: every run is still on chain.",
   openGraph: {
     title: TITLE,
     description: "One generation of the Game of Life fills 99% of an Ethereum transaction. Gas Killer settles it for under 1%.",
@@ -69,10 +67,7 @@ let task;
 do { task = await gk("GET", \`/tasks/\${task_id}\`); } while (task.status !== "ready");
 await wallet.sendTransaction(task.payload); // one cheap verifyAndUpdate`
 
-export default async function LifePage() {
-  // Uncached so the run button unlocks as soon as the email is confirmed.
-  const session = await auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true } })
-  const viewer: LifeViewer = !session ? "signed-out" : session.user.emailVerified ? "ready" : "unverified"
+export default function LifePage() {
   const oneGen = NAIVE_GAS[1]
 
   return (
@@ -83,7 +78,7 @@ export default async function LifePage() {
           <section className="hero">
             <div className="hero-top">
               <p className="eyebrow">Fully on-chain · settled by Gas Killer</p>
-              <span className="chip"><span className="dot" />Sepolia testnet</span>
+              <span className="chip">Archived · Sepolia testnet</span>
             </div>
             <h1>{TITLE}</h1>
             <p className="lede">
@@ -91,7 +86,8 @@ export default async function LifePage() {
               <strong>{(oneGen / 1e6).toFixed(1)}M gas</strong>, which is{" "}
               <strong>{((oneGen / TX_GAS_CAP) * 100).toFixed(1)}%</strong> of the most any single Ethereum transaction
               is allowed to use. Two generations need about 33M gas, which no single transaction can hold. Gas Killer
-              runs the same code off-chain and writes the result in one small transaction, so here you can run either.
+              ran the same code off-chain and wrote the result in one small transaction, so visitors here could run
+              either. The demo is archived now, and every run it settled is listed below.
             </p>
             <div className="about-links">
               <InfoDialog label="What is the Game of Life?">
@@ -106,7 +102,7 @@ export default async function LifePage() {
             </div>
           </section>
 
-          <LifeDemo viewer={viewer} how={<HowItWorks />} />
+          <LifeArchive how={<HowItWorks />} />
 
           <footer className="life-footer">
             <p>
@@ -125,13 +121,13 @@ export default async function LifePage() {
 function HowItWorks() {
   return (
     <section className="how">
-      <h2>What happens when you click</h2>
+      <h2>What happened on each run</h2>
       <ol className="how-grid">
         <li className="card">
           <span className="n">01</span>
           <h3>Request</h3>
           <p>
-            Our server asks the Gas Killer router to run <code>step(1)</code> or <code>step(2)</code> on the{" "}
+            Our server asked the Gas Killer router to run <code>step(1)</code> or <code>step(2)</code> on the{" "}
             <a href={`${ETHERSCAN}/address/${LIFE_ADDRESS}`} target="_blank" rel="noopener">OnchainLife contract</a>.
           </p>
         </li>
@@ -139,15 +135,15 @@ function HowItWorks() {
           <span className="n">02</span>
           <h3>Compute off-chain</h3>
           <p>
-            Gas Killer's operators each execute the real contract code against Sepolia state. That's the 16.6M gas of
-            work, done without a gas limit.
+            Gas Killer's operators each executed the real contract code against Sepolia state. That's the 16.6M gas
+            of work, done without a gas limit.
           </p>
         </li>
         <li className="card">
           <span className="n">03</span>
           <h3>Sign the diff</h3>
           <p>
-            The whole board is only 16 storage words. Operators sign that storage diff, and their signatures are
+            The whole board is only 16 storage words. Operators signed that storage diff, and their signatures were
             aggregated into one quorum signature.
           </p>
         </li>
@@ -155,7 +151,7 @@ function HowItWorks() {
           <span className="n">04</span>
           <h3>Verify and write</h3>
           <p>
-            One <code>verifyAndUpdate</code> transaction checks the quorum signature on-chain and writes the 16 words.
+            One <code>verifyAndUpdate</code> transaction checked the quorum signature on-chain and wrote the 16 words.
             The cost depends on how much storage changed, not how much compute ran.
           </p>
         </li>
@@ -228,7 +224,7 @@ function AboutGasKiller() {
       <ul className="props">
         <li>
           <strong>Up to 99% gas savings.</strong> Cost depends on how much storage changes, not how much computation
-          runs. This demo settles for under 1% of what the same step costs as a normal transaction.
+          runs. This demo settled for under 1% of what the same step costs as a normal transaction.
         </li>
         <li>
           <strong>One line of Solidity.</strong> Inherit the Gas Killer SDK. No new language, no re-architecting, no
@@ -253,15 +249,15 @@ function AboutGasKiller() {
         <div>
           <strong>On-chain AI</strong>
           <span>
-            Run model inference inside a contract. On Sepolia, Gas Killer already serves a Qwen language model and a
-            complete fruit-fly brain connectome that sets the fee on every swap of an AMM.
+            Run model inference inside a contract. On Sepolia, Gas Killer served a Qwen language model and a complete
+            fruit-fly brain connectome that set the fee on every swap of an AMM.
           </span>
         </div>
         <div>
           <strong>Bigger than the gas limit</strong>
           <span>
-            Execute transactions that can't fit in one transaction or even one block, like the two-generation button on
-            this page.
+            Execute transactions that can't fit in one transaction or even one block, like this page's two-generation
+            runs.
           </span>
         </div>
         <div>
@@ -334,11 +330,11 @@ function Integrate() {
         contract. Nothing else to write.
       </p>
 
-      <h3>3. Deploy against the live operator set</h3>
+      <h3>3. Deploy against the operator set</h3>
       <CodeBlock>{DEPLOY}</CodeBlock>
       <p className="small">
-        These are the current Sepolia AVS and Schnorr registry addresses. Always confirm them on the{" "}
-        <Link className="link" href="/docs/solidity/configuration">Configuration</Link> page before deploying.
+        These were the Sepolia AVS and Schnorr registry addresses when the network went dormant. The{" "}
+        <Link className="link" href="/docs/solidity/configuration">Configuration</Link> page lists the full set.
       </p>
 
       <h3>4. Submit a task, then send the result</h3>
@@ -346,7 +342,8 @@ function Integrate() {
       <p className="small">
         Run this server-side (Node) so your API key stays secret. <code>gk()</code> is a small fetch wrapper that sends
         it as <code>Authorization: Bearer gk_…</code> to <code>https://testnet.gaskiller.xyz</code>. The router never
-        holds your keys or funds: you submit the signed transaction from your own wallet.
+        holds your keys or funds: you submit the signed transaction from your own wallet. The router is dormant for
+        now, so these requests get no response.
       </p>
 
       <h3>Good to know</h3>
@@ -355,10 +352,10 @@ function Integrate() {
           Gas Killer fits functions that compute a lot but change little storage. The cost of settling depends on how
           many storage slots change.
         </li>
-        <li>The SDK is experimental and unaudited. It runs on Sepolia today.</li>
+        <li>The SDK is experimental and unaudited. It ran on Sepolia until the network went dormant.</li>
         <li>
-          You need a Gas Killer API key to submit tasks. <Link className="link" href="/signup">Sign up</Link> and request
-          one from your dashboard.
+          Submitting tasks needs a Gas Killer API key, and none are being issued while the network is dormant.{" "}
+          <Link className="link" href="/docs/contact">Get in touch</Link> if you'd like to run Gas Killer.
         </li>
       </ul>
 

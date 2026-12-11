@@ -61,7 +61,7 @@
 .life .label { font-family: var(--life-mono); font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
 .life .gen { font-family: var(--life-display); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .life .live { margin-left: auto; font-family: var(--life-mono); font-size: 12px; color: var(--muted); }
-.life canvas { width: 100%; height: auto; aspect-ratio: 1; display: block; border-radius: 6px; image-rendering: pixelated; }
+.life canvas, .life .board { width: 100%; height: auto; aspect-ratio: 1; display: block; border-radius: 6px; image-rendering: pixelated; }
 
 .life .legend { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 0; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
 .life .legend li { display: inline-flex; align-items: center; gap: 6px; }
@@ -73,6 +73,7 @@
 .life .legend-note { margin-left: auto; font-size: 12px; color: var(--dim); }
 .life .side { display: flex; flex-direction: column; gap: 20px; }
 .life .run-card, .life .result-card { padding: 20px; }
+.life .archive-note { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 8px 0 14px; }
 
 .life .run-btn {
   display: block;

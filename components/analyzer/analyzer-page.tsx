@@ -154,22 +154,22 @@ export function AnalyzerPage({
               <AlertDescription className="space-y-4 text-amber-100/80">
                 <p>
                   The Gas Analyzer is switched off while we work on a few things, so savings
-                  estimates are unavailable for now. To try Gas Killer itself, request an API key
-                  from your dashboard and follow the quickstart to submit your first task.
+                  estimates are unavailable for now. In the meantime, the docs explain how Gas Killer
+                  works and how a contract integrates it.
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <Link
-                    href="/dashboard"
+                    href="/docs"
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black transition-colors hover:bg-zinc-200"
                   >
-                    Get an API key
+                    Read the docs
                     <span aria-hidden>→</span>
                   </Link>
                   <Link
-                    href="/docs/quickstart"
+                    href="/life"
                     className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm text-white transition-colors hover:border-white/40 hover:bg-white/10"
                   >
-                    Read the quickstart
+                    See the archived demo
                   </Link>
                 </div>
               </AlertDescription>

@@ -3,6 +3,7 @@ import { ArchitectureDiagram } from "@/components/architecture-diagram"
 import Image from "next/image"
 import Link from "next/link"
 import { listedProtocols as protocols } from "@/lib/protocols"
+import { DORMANT_SINCE, SERVICE_DORMANT } from "@/lib/service-status"
 
 // A glider on a small grid, echoing the /life board.
 function LifeGlyph() {
@@ -15,24 +16,6 @@ function LifeGlyph() {
           <span
             key={i}
             className={`size-3 rounded-[2px] ${live.has(key) ? "bg-emerald-300" : "bg-white/[0.06]"}`}
-          />
-        )
-      })}
-    </div>
-  )
-}
-
-// An ETH diamond with its centre hidden, for the private ETH demo at /anon.
-function PrivateGlyph() {
-  const shown = new Set(["2,0", "1,1", "2,1", "3,1", "0,2", "1,2", "3,2", "4,2", "1,3", "2,3", "3,3", "2,4"])
-  return (
-    <div className="grid w-fit shrink-0 grid-cols-5 gap-1" aria-hidden="true">
-      {Array.from({ length: 25 }, (_, i) => {
-        const key = `${i % 5},${Math.floor(i / 5)}`
-        return (
-          <span
-            key={i}
-            className={`size-3 rounded-[2px] ${shown.has(key) ? "bg-emerald-300" : "bg-white/[0.06]"}`}
           />
         )
       })}
@@ -77,10 +60,10 @@ export default function Home() {
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <Link
-                    href="/signup"
+                    href="/analyzer"
                     className="inline-flex items-center gap-2 text-black bg-white px-6 py-3 rounded-full hover:bg-zinc-200 transition-colors text-sm font-medium"
                   >
-                    Get Started
+                    Analyze a transaction
                     <span aria-hidden>→</span>
                   </Link>
                   <Link
@@ -90,16 +73,24 @@ export default function Home() {
                     Documentation
                   </Link>
                 </div>
-                <Link
-                  href="/analyzer"
-                  className="group mt-8 inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors"
-                >
-                  Is your protocol overpaying for gas?
-                  <span className="text-zinc-200 underline decoration-white/30 underline-offset-4 group-hover:decoration-white">
-                    Find out
-                  </span>
-                  <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
-                </Link>
+                {SERVICE_DORMANT ? (
+                  <p className="mt-8 max-w-xl text-sm text-zinc-400 text-balance">
+                    <span className="mr-2 inline-block size-1.5 rounded-full bg-amber-300 align-middle" aria-hidden />
+                    The Gas Killer network has been dormant since {DORMANT_SINCE}. The docs, the Gas Analyzer and the
+                    archived demo stay up.
+                  </p>
+                ) : (
+                  <Link
+                    href="/analyzer"
+                    className="group mt-8 inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors"
+                  >
+                    Is your protocol overpaying for gas?
+                    <span className="text-zinc-200 underline decoration-white/30 underline-offset-4 group-hover:decoration-white">
+                      Find out
+                    </span>
+                    <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
+                  </Link>
+                )}
               </div>
             </div>
           </section>
@@ -179,16 +170,16 @@ export default function Home() {
             </div>
           </section>
 
-          {/* Live demos: the mechanism above, running on Sepolia. The nav's "Demo" link lands here. */}
+          {/* The archived demo: the mechanism above, as it ran on Sepolia. The nav's "Demo" link lands here. */}
           <section id="demo" className="w-full py-20 md:py-28 border-t border-white/10">
             <div className="container px-4 md:px-8 max-w-6xl">
-              <p className="mb-8"><span className="eyebrow-chip">Live demos</span></p>
+              <p className="mb-8"><span className="eyebrow-chip">Archived demo</span></p>
               <h2 className="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-white max-w-3xl text-balance">
-                Try it on Sepolia.
+                As it ran on Sepolia.
               </h2>
               <p className="text-zinc-400 text-lg leading-relaxed max-w-2xl mb-12 text-pretty">
-                Both demos settle through Gas Killer's operators on Sepolia. Each one shows the gas it used next to
-                what the same transaction costs without Gas Killer.
+                This demo settled through Gas Killer's operators on Sepolia until the network went dormant. Every run
+                is still on chain, shown next to what the same transaction costs without Gas Killer.
               </p>
 
               <div className="grid gap-5 md:grid-cols-2">
@@ -200,34 +191,16 @@ export default function Home() {
                     <p className="text-zinc-400 leading-relaxed">
                       One generation of Conway's Game of Life costs{" "}
                       <span className="text-orange-300 font-semibold">16.6M gas</span> as a normal transaction. Gas
-                      Killer settles it for <span className="text-emerald-300 font-semibold">under 1%</span> of that,
-                      and runs two generations that no single transaction could hold.
+                      Killer settled it for <span className="text-emerald-300 font-semibold">under 1%</span> of that,
+                      and ran two generations that no single transaction could hold.
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-2 text-sm font-medium text-white">
-                    Run the demo
+                    See the runs
                     <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
                   </span>
                 </Link>
 
-                {/* /anon is a separate app proxied by next.config.mjs, so a plain link. */}
-                <a href="/anon" className="group card-poster !p-8 flex flex-col gap-6">
-                  <PrivateGlyph />
-                  <div className="flex-1">
-                    <p className="text-zinc-500 text-xs uppercase tracking-widest mb-3">Zero-knowledge proofs</p>
-                    <h3 className="text-2xl md:text-3xl font-semibold text-white mb-3">Private ETH payments</h3>
-                    <p className="text-zinc-400 leading-relaxed">
-                      Every private payment carries a zero-knowledge proof, and checking it on chain costs{" "}
-                      <span className="text-orange-300 font-semibold">640–860k gas</span>. Gas Killer checks it off
-                      chain, so shields, sends, withdrawals and take-ins cost{" "}
-                      <span className="text-emerald-300 font-semibold">26–38% less</span>, with the same privacy.
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-2 text-sm font-medium text-white">
-                    Try the demo
-                    <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
-                  </span>
-                </a>
               </div>
             </div>
           </section>

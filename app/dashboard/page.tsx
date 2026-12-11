@@ -3,10 +3,9 @@ import Link from "next/link"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { AccountShell } from "@/components/account/account-shell"
-import { ApiKeyPanel, ConfirmEmailBanner, SignOutButton } from "@/components/account/dashboard-panels"
+import { ConfirmEmailBanner, SignOutButton } from "@/components/account/dashboard-panels"
 import { UserAvatar } from "@/components/account/user-avatar"
 import { auth } from "@/lib/auth"
-import { getLatestApiKey } from "@/lib/api-keys"
 import { ANALYZER_DISABLED } from "@/lib/analyzer-status"
 
 export const metadata: Metadata = {
@@ -18,7 +17,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   if (!session) redirect("/login?next=/dashboard")
 
   const { user } = session
-  const latestKey = await getLatestApiKey(user.id)
   const { confirm } = await searchParams
 
   // Not greeted by name: anyone can set it at signup before the owner confirms the email.
@@ -31,31 +29,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {!user.emailVerified && <ConfirmEmailBanner email={user.email} sendFailed={confirm === "failed"} />}
 
-      <ApiKeyPanel
-        emailVerified={user.emailVerified}
-        latestKey={
-          latestKey && {
-            keyPrefix: latestKey.keyPrefix,
-            createdAt: latestKey.createdAt.toISOString(),
-            expiresAt: latestKey.expiresAt.toISOString(),
-          }
-        }
-      />
-
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold text-white">Try It Out</h2>
+        <h2 className="text-xl font-semibold text-white">Explore</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <TryItCard
             href="/docs/quickstart"
             title="Quickstart"
-            description="Send your first task to the router with your API key."
+            description="How a task goes from the router to an on-chain update. The network is dormant for now."
             action="Read the guide"
           />
           <TryItCard
             href="/life"
             title="Turetzky's Game of Life"
-            description="Run a generation that costs 16.6M gas on-chain for about 115k with Gas Killer."
-            action="Run a generation"
+            description="Generations that cost 16.6M gas on-chain, settled by Gas Killer for under 1% of that."
+            action="See the runs"
           />
           <TryItCard
             href={ANALYZER_DISABLED ? undefined : "/analyzer"}

@@ -7,8 +7,11 @@
  * `InvalidQuorumSignature`. Documenting them by hand is how they go stale, so the
  * Configuration page reads them from the router instead.
  *
- * Fetched server-side. The router sets no CORS headers (see
- * `app/api/proxy/route.ts`), so a browser cannot reach it directly.
+ * Fetched server-side. The router sets no CORS headers, so a browser cannot
+ * reach it directly.
+ *
+ * While the service is dormant nothing is fetched: the docs show
+ * `LAST_PUBLISHED`, the block the router served before it went down.
  */
 
 import { keccak_256 } from "@noble/hashes/sha3.js"
@@ -16,6 +19,19 @@ import { keccak_256 } from "@noble/hashes/sha3.js"
 /** Base URL of the router ingress; matches the default server in `openapi.json`. */
 const ROUTER_BASE_URL =
   process.env.NEXT_PUBLIC_ROUTER_URL ?? "https://testnet.gaskiller.xyz"
+
+/**
+ * The `contracts` block of `GET /avs-metadata` as the router last served it,
+ * on `LAST_PUBLISHED_ON`. The contracts themselves stay deployed on Sepolia.
+ */
+export const LAST_PUBLISHED: AvsContracts = {
+  chainId: 11155111,
+  avsAddress: "0x0eF3c25243004C0F81Dc678c3411E619D61577ef",
+  registryCoordinator: "0x57981e930B19C52E95Fd727Ee51923119acCeeC0",
+  schnorrStakeRegistry: "0xC3550328D09EDC4dfda4f171fB1CE39269A2E4f0",
+  demoTarget: "0x20b53E69EA0996AD311E3b72B092aa13247689Df",
+}
+export const LAST_PUBLISHED_ON = "December 11, 2026"
 
 /** How long a fetched contract set is reused before the next render refetches. */
 const REVALIDATE_SECONDS = 3600

@@ -8,6 +8,15 @@ import { z } from "zod"
  */
 export const docs = defineDocs({
   dir: "content/docs",
+  docs: {
+    schema: frontmatterSchema.extend({
+      // A page whose instructions need the service, shown with a dormant notice while it's down
+      // (lib/service-status.ts). A string replaces the notice's default text with what fails on that page; it's
+      // shown as plain text, not Markdown.
+      // Generated API pages don't need it: everything under api/ counts as dormant (lib/docs-dormant.ts).
+      dormant: z.union([z.boolean(), z.string()]).optional(),
+    }),
+  },
 })
 
 /**

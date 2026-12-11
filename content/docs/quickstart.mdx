@@ -1,6 +1,10 @@
 ---
 title: Quickstart
 description: Submit a task, poll for the result, and settle it on-chain.
+dormant: >-
+  The router is dormant, so none of the requests in this guide get a response,
+  and no API keys are being issued. The guide stays as a reference for how a
+  task went from submission to an on-chain update.
 ---
 
 import { Tab, Tabs } from "fumadocs-ui/components/tabs"
@@ -102,10 +106,9 @@ deploying. Then set `TARGET_ADDRESS` to your deployment and carry on.
 ## 2. Get an API key
 
 Task submission and polling are authenticated with a bearer API key (it looks
-like `gk_…`). [Create an account](/signup), confirm your email, and request a
-key from your [dashboard](/dashboard). Keys last 30 days; request a new one from
-the dashboard when yours expires. The key is shown only once, so store it
-securely and pass it as a bearer token on every request.
+like `gk_…`), passed as a bearer token on every request. Keys were issued from
+the account dashboard and lasted 30 days. While the network is dormant no keys
+are being issued; [get in touch](/docs/contact) if you'd like to run Gas Killer.
 
 ## 3. Submit a task
 

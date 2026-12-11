@@ -114,7 +114,8 @@ export const accountRelations = relations(account, ({ one }) => ({
   }),
 }));
 
-// Router-issued keys; the router holds only a hash, so the plaintext exists only in the mint response.
+// Router-issued keys; the router holds only a hash, so the plaintext exists only in the mint response. Kept as a
+// record while the service is dormant: nothing issues keys now (see lib/service-status.ts).
 export const apiKey = pgTable(
   "api_key",
   {
@@ -137,7 +138,8 @@ export const apiKeyRelations = relations(apiKey, ({ one }) => ({
   }),
 }));
 
-// One row per /life demo run, so the per-user hourly limit holds across serverless instances.
+// One row per /life demo run, so the per-user hourly limit held across serverless instances. Kept as a record
+// now that the demo is archived and nothing writes here.
 export const lifeRun = pgTable(
   "life_run",
   {

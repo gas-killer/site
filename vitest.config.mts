@@ -20,7 +20,6 @@ export default defineConfig({
       ...(testDatabaseUrl && { DATABASE_URL: testDatabaseUrl }),
       BETTER_AUTH_SECRET: "test-secret-that-is-at-least-32-characters-long",
       BETTER_AUTH_URL: "http://localhost:3000",
-      ADMIN_KEY: "test-admin-key",
     },
   },
 })

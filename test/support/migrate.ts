@@ -5,7 +5,7 @@ import { Pool } from "pg"
 export default async function setup() {
   const url = process.env.TEST_DATABASE_URL
   if (!url) {
-    throw new Error("Set TEST_DATABASE_URL to a disposable Postgres database; the tests write users and API keys to it.")
+    throw new Error("Set TEST_DATABASE_URL to a disposable Postgres database; the tests write users to it.")
   }
   const pool = new Pool({ connectionString: url })
   try {

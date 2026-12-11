@@ -11,7 +11,6 @@ import { createOpenAPI } from "fumadocs-openapi/server"
  */
 export const openapi = createOpenAPI({
   input: ["./openapi.json"],
-  // Route playground "Send" requests through the same-origin proxy at
-  // app/api/proxy so browser calls to the router aren't blocked by CORS.
-  proxyUrl: "/api/proxy",
+  // No proxyUrl: the playground is off while the service is dormant (components/api-page.tsx), so the
+  // same-origin proxy that got its requests past the router's missing CORS headers was removed.
 })

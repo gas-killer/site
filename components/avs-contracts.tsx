@@ -1,5 +1,6 @@
 import { Callout } from "fumadocs-ui/components/callout"
-import { ROUTER_BASE_URL, fetchAvsContracts } from "@/lib/avs-metadata"
+import { LAST_PUBLISHED, LAST_PUBLISHED_ON, ROUTER_BASE_URL, fetchAvsContracts } from "@/lib/avs-metadata"
+import { SERVICE_DORMANT } from "@/lib/service-status"
 
 /**
  * Renders the addresses a target must be wired to, read from the router's
@@ -14,6 +15,9 @@ import { ROUTER_BASE_URL, fetchAvsContracts } from "@/lib/avs-metadata"
  * When the router publishes no contract set the last-verified pair is shown
  * instead, labelled as a snapshot so a reader knows to check it. That fallback
  * exists only until every deployment serves the block, and can be deleted then.
+ *
+ * While the service is dormant there is no router to read, so the page shows the
+ * set it last published.
  */
 
 /** Last pair verified on chain, for when the router publishes no contract set. */
@@ -35,6 +39,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export async function AvsContracts() {
+  if (SERVICE_DORMANT) return <LastPublished />
   const contracts = await fetchAvsContracts()
   const live = contracts !== null
   const c = contracts ?? FALLBACK
@@ -90,6 +95,38 @@ export async function AvsContracts() {
           </pre>
         </Callout>
       )}
+    </>
+  )
+}
+
+function LastPublished() {
+  const c = LAST_PUBLISHED
+  return (
+    <>
+      <table>
+        <thead>
+          <tr>
+            <th>Value</th>
+            <th>Address</th>
+          </tr>
+        </thead>
+        <tbody>
+          <Row label="Chain ID" value={String(c.chainId)} />
+          <Row label="avsAddress" value={c.avsAddress} />
+          <Row label="schnorrStakeRegistry" value={c.schnorrStakeRegistry} />
+          {c.registryCoordinator ? <Row label="registryCoordinator" value={c.registryCoordinator} /> : null}
+          {c.demoTarget ? <Row label="demoTarget" value={c.demoTarget} /> : null}
+          {c.demoFactory ? <Row label="demoFactory" value={c.demoFactory} /> : null}
+        </tbody>
+      </table>
+      <p className="text-sm text-fd-muted-foreground">
+        The set the router last published at{" "}
+        <a href="/docs/api/metadata/getAvsMetadata">
+          <code>GET /avs-metadata</code>
+        </a>
+        , on {LAST_PUBLISHED_ON}, before the network went dormant. The contracts are still deployed on Sepolia, but
+        the network that signed for them is dormant.
+      </p>
     </>
   )
 }

@@ -1,6 +1,7 @@
 import { Gauge, Github } from "lucide-react"
 import type * as PageTree from "fumadocs-core/page-tree"
 import { source } from "@/lib/source"
+import { markDormant } from "@/lib/docs-dormant"
 
 /**
  * Secondary destinations appended to the end of the sidebar, so they stack with
@@ -26,9 +27,9 @@ const secondaryLinks: PageTree.Item[] = [
   },
 ]
 
-/** The page tree as rendered in the sidebar, secondary links last. */
+/** The page tree as rendered in the sidebar, dormant pages badged, secondary links last. */
 export function sidebarTree(): PageTree.Root {
-  const tree = source.getPageTree()
+  const tree = markDormant(source.getPageTree())
 
   return {
     ...tree,
