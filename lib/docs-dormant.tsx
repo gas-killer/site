@@ -28,7 +28,7 @@ export function dormantNotice(page: DocsPage): string | null {
 export function DormantBanner() {
   if (!SERVICE_DORMANT) return null
   return (
-    <Banner className="border-b border-amber-500/30 bg-amber-950/60 px-4 text-center text-amber-100">
+    <Banner className="border-b border-amber-800 bg-amber-950 px-4 text-center text-amber-100">
       {/* The banner is one fixed-height line, so phones get the short version. */}
       <span className="text-xs sm:hidden">Gas Killer is dormant: API requests won&apos;t get a response.</span>
       <span className="hidden sm:inline">
