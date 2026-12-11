@@ -13,6 +13,7 @@ import { getMDXComponents } from "@/components/mdx"
 import { openapi } from "@/lib/openapi"
 import { OpenAPIPage } from "@/components/api-page"
 import { DormantCallout, dormantNotice } from "@/lib/docs-dormant"
+import { RecordedResponses } from "@/components/recorded-responses"
 
 export default async function Page(props: {
   params: Promise<{ slug?: string[] }>
@@ -51,6 +52,8 @@ export default async function Page(props: {
             ),
           })}
         />
+        {/* Generated API pages are named after their operationId. */}
+        {page.slugs[0] === "api" && <RecordedResponses operationId={page.slugs.at(-1)!} />}
       </DocsBody>
     </DocsPage>
   )

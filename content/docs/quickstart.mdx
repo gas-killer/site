@@ -115,7 +115,7 @@ are being issued; [get in touch](/docs/contact) if you'd like to run Gas Killer.
 Send the task to `POST /tasks` with the key as a bearer token. `call_data` is the
 ABI-encoded calldata as an array of byte values, and `value` is the ETH the call
 sends, as a 0x-prefixed hex uint256 (`0x0` for none). `block_height` is the block the off-chain execution is anchored to and
-must be recent (within a few hundred blocks of head), so read it from the chain
+must be recent (within 50 blocks of head), so read it from the chain
 rather than hardcoding it. A `202` response returns a `task_id` you'll poll in
 the next step.
 

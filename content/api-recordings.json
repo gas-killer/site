@@ -1,0 +1,1138 @@
+{
+  "capturedAt": "2026-12-11T19:30:15.714Z",
+  "router": "https://testnet.gaskiller.xyz",
+  "taskId": "3cc6c169-2213-46cd-a9e4-5cb9ebdc18d3",
+  "settlement": {
+    "hash": "0xe88f35e9945622d22a5b59f4afb2b5dcf7cfe3af8db1f753fb5d64d8b948e173",
+    "blockNumber": 12317593,
+    "gasUsed": 68504,
+    "from": "0x9cdaaAF633ee565c8E078f641C51243cA4189717",
+    "to": "0x20b53e69ea0996ad311e3b72b092aa13247689df"
+  },
+  "recordings": [
+    {
+      "id": "avs-metadata",
+      "title": "AVS metadata",
+      "operation": {
+        "method": "GET",
+        "path": "/avs-metadata"
+      },
+      "at": "2026-12-11T19:30:08.201Z",
+      "request": {
+        "method": "GET",
+        "path": "/avs-metadata",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Gas Killer",
+          "website": "https://gaskiller.xyz",
+          "description": "Verifiable off-chain compute service for EVM smart contracts via EigenLayer",
+          "logo": "https://gaskiller.xyz/brand/gk-wordmark-transparent.png",
+          "twitter": "https://x.com/gaskiller_",
+          "operatorSets": [
+            {
+              "name": "Gas Analysis Quorum",
+              "id": "0",
+              "description": "Aggregate-Schnorr operator set for verifiable gas analysis tasks",
+              "software": [
+                {
+                  "name": "gas-killer-node",
+                  "description": "Receives tasks, runs EVM gas analysis, returns an aggregate-Schnorr-signed result",
+                  "url": "https://github.com/gas-killer/service"
+                }
+              ],
+              "slashingConditions": [
+                "Signing a conflicting result for the same task ID"
+              ]
+            }
+          ],
+          "contracts": {
+            "chainId": 11155111,
+            "avsAddress": "0x0eF3c25243004C0F81Dc678c3411E619D61577ef",
+            "registryCoordinator": "0x57981e930B19C52E95Fd727Ee51923119acCeeC0",
+            "schnorrStakeRegistry": "0xC3550328D09EDC4dfda4f171fB1CE39269A2E4f0",
+            "demoTarget": "0x20b53E69EA0996AD311E3b72B092aa13247689Df"
+          }
+        }
+      }
+    },
+    {
+      "id": "submit-queued",
+      "title": "Task accepted",
+      "note": "sum([1,2,3]) on the public demo target, as in the quickstart, naming the next transition index.",
+      "operation": {
+        "method": "POST",
+        "path": "/tasks"
+      },
+      "at": "2026-12-11T19:30:08.576Z",
+      "request": {
+        "method": "POST",
+        "path": "/tasks",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "authorization": "Bearer gk_…"
+        },
+        "body": {
+          "body": {
+            "target_address": "0x20b53E69EA0996AD311E3b72B092aa13247689Df",
+            "from_address": "0x9cdaaAF633ee565c8E078f641C51243cA4189717",
+            "call_data": [
+              1,
+              148,
+              219,
+              142,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              32,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3
+            ],
+            "value": "0x0",
+            "block_height": 12317590,
+            "transition_index": 1
+          }
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "task_id": "3cc6c169-2213-46cd-a9e4-5cb9ebdc18d3",
+          "status": "queued",
+          "deduplicated": false
+        }
+      }
+    },
+    {
+      "id": "submit-deduplicated",
+      "title": "Repeated submission",
+      "note": "The same request sent again while the first was in flight: the router answers with the original task.",
+      "operation": {
+        "method": "POST",
+        "path": "/tasks"
+      },
+      "at": "2026-12-11T19:30:08.808Z",
+      "request": {
+        "method": "POST",
+        "path": "/tasks",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "authorization": "Bearer gk_…"
+        },
+        "body": {
+          "body": {
+            "target_address": "0x20b53E69EA0996AD311E3b72B092aa13247689Df",
+            "from_address": "0x9cdaaAF633ee565c8E078f641C51243cA4189717",
+            "call_data": [
+              1,
+              148,
+              219,
+              142,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              32,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3
+            ],
+            "value": "0x0",
+            "block_height": 12317590,
+            "transition_index": 1
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "task_id": "3cc6c169-2213-46cd-a9e4-5cb9ebdc18d3",
+          "status": "ready",
+          "deduplicated": true
+        }
+      }
+    },
+    {
+      "id": "task-ready",
+      "title": "Task ready",
+      "note": "The signed payload, ready to send from your own wallet.",
+      "operation": {
+        "method": "GET",
+        "path": "/tasks/{task_id}"
+      },
+      "at": "2026-12-11T19:30:09.034Z",
+      "request": {
+        "method": "GET",
+        "path": "/tasks/3cc6c169-2213-46cd-a9e4-5cb9ebdc18d3",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer gk_…"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "task_id": "3cc6c169-2213-46cd-a9e4-5cb9ebdc18d3",
+          "status": "ready",
+          "created_at": 1797017408,
+          "updated_at": 1797017408,
+          "error": null,
+          "payload": {
+            "to": "0x20b53e69ea0996ad311e3b72b092aa13247689df",
+            "data": "0x57a9b0020000000000000000000000000000000000000000000000000000000000bbf39700000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010194db8e0000000000000000000000000000000000000000000000000000000072f6dd100ae4c9cd79d016eff1fd7ab1ca3b6cc5d66a65d15196d1a2872bb2cc0000000000000000000000007b33f3437b532a37ec3f6584171278c5cbde6c2500000000000000000000000000000000000000000000000000000000000003200000000000000000000000000000000000000000000000000000000000000220000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000040debfdfd5a50ad117c10898d68b5ccf0893c6b40d4f443f902e2e7646601bdeaf000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000040fd3dfbb3da06b2710848916c65866a3d0e050047402579a6e1714261137c19c600000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000002a96000000000000000000000000000000000000000000000000000000006b1c4f200000000000000000000000000000000000000000000000000000000000000000",
+            "value": "0x0",
+            "chain_id": 11155111,
+            "estimated_gas": 69359,
+            "valid_until_block": 12317841
+          }
+        }
+      }
+    },
+    {
+      "id": "list",
+      "title": "Your tasks",
+      "note": "The three most recent tasks for the key.",
+      "operation": {
+        "method": "GET",
+        "path": "/tasks"
+      },
+      "at": "2026-12-11T19:30:14.609Z",
+      "request": {
+        "method": "GET",
+        "path": "/tasks?limit=3",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer gk_…"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": [
+          {
+            "task_id": "3cc6c169-2213-46cd-a9e4-5cb9ebdc18d3",
+            "status": "ready",
+            "created_at": 1797017408,
+            "updated_at": 1797017408,
+            "error": null,
+            "payload": {
+              "to": "0x20b53e69ea0996ad311e3b72b092aa13247689df",
+              "data": "0x57a9b0020000000000000000000000000000000000000000000000000000000000bbf39700000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010194db8e0000000000000000000000000000000000000000000000000000000072f6dd100ae4c9cd79d016eff1fd7ab1ca3b6cc5d66a65d15196d1a2872bb2cc0000000000000000000000007b33f3437b532a37ec3f6584171278c5cbde6c2500000000000000000000000000000000000000000000000000000000000003200000000000000000000000000000000000000000000000000000000000000220000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000040debfdfd5a50ad117c10898d68b5ccf0893c6b40d4f443f902e2e7646601bdeaf000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000040fd3dfbb3da06b2710848916c65866a3d0e050047402579a6e1714261137c19c600000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000002a96000000000000000000000000000000000000000000000000000000006b1c4f200000000000000000000000000000000000000000000000000000000000000000",
+              "value": "0x0",
+              "chain_id": 11155111,
+              "estimated_gas": 69359,
+              "valid_until_block": 12317841
+            }
+          },
+          {
+            "task_id": "02d3d511-c845-4153-90cd-1a266efe75ba",
+            "status": "failed",
+            "created_at": 1797017391,
+            "updated_at": 1797017391,
+            "error": "0x20b53E69EA0996AD311E3b72B092aa13247689Df settled 1 transition(s) after block 12317589, which the task was traced at; resubmit the task at a later block",
+            "payload": null
+          },
+          {
+            "task_id": "dd914e0c-5fac-49c0-a838-aa751bc4a53b",
+            "status": "failed",
+            "created_at": 1797017391,
+            "updated_at": 1797017391,
+            "error": "0x20b53E69EA0996AD311E3b72B092aa13247689Df settled 1 transition(s) after block 12317589, which the task was traced at; resubmit the task at a later block",
+            "payload": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "submit-unauthorized",
+      "title": "No API key",
+      "operation": {
+        "method": "POST",
+        "path": "/tasks"
+      },
+      "at": "2026-12-11T19:30:14.720Z",
+      "request": {
+        "method": "POST",
+        "path": "/tasks",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "body": {
+          "body": {
+            "target_address": "0x20b53E69EA0996AD311E3b72B092aa13247689Df",
+            "from_address": "0x9cdaaAF633ee565c8E078f641C51243cA4189717",
+            "call_data": [
+              1,
+              148,
+              219,
+              142,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              32,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3
+            ],
+            "value": "0x0",
+            "block_height": 12317590,
+            "transition_index": 1
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "id": "submit-stale-block",
+      "title": "Stale block height",
+      "note": "block_height far behind the chain head.",
+      "operation": {
+        "method": "POST",
+        "path": "/tasks"
+      },
+      "at": "2026-12-11T19:30:14.935Z",
+      "request": {
+        "method": "POST",
+        "path": "/tasks",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "authorization": "Bearer gk_…"
+        },
+        "body": {
+          "body": {
+            "target_address": "0x20b53E69EA0996AD311E3b72B092aa13247689Df",
+            "from_address": "0x9cdaaAF633ee565c8E078f641C51243cA4189717",
+            "call_data": [
+              1,
+              148,
+              219,
+              142,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              32,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3
+            ],
+            "value": "0x0",
+            "block_height": 12267590,
+            "transition_index": "auto"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "error": {
+            "code": "STALE_BLOCK",
+            "message": "block_height 12267590 is older than the staleness window (50 blocks) relative to current chain height 12317593"
+          }
+        }
+      }
+    },
+    {
+      "id": "submit-wrong-type",
+      "title": "Field of the wrong type",
+      "note": "call_data sent as a hex string instead of an array of bytes.",
+      "operation": {
+        "method": "POST",
+        "path": "/tasks"
+      },
+      "at": "2026-12-11T19:30:15.142Z",
+      "request": {
+        "method": "POST",
+        "path": "/tasks",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "authorization": "Bearer gk_…"
+        },
+        "body": {
+          "body": {
+            "target_address": "0x20b53E69EA0996AD311E3b72B092aa13247689Df",
+            "from_address": "0x9cdaaAF633ee565c8E078f641C51243cA4189717",
+            "call_data": "0x0194db8e00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003",
+            "value": "0x0",
+            "block_height": 12317590,
+            "transition_index": "auto"
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "error": {
+            "code": "INVALID_REQUEST",
+            "message": "Failed to deserialize the JSON body into the target type: body.call_data: invalid type: string \"0x0194db8e00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003\", expected a sequence at line 1 column 475"
+          }
+        }
+      }
+    },
+    {
+      "id": "task-not-found",
+      "title": "Unknown task",
+      "operation": {
+        "method": "GET",
+        "path": "/tasks/{task_id}"
+      },
+      "at": "2026-12-11T19:30:15.353Z",
+      "request": {
+        "method": "GET",
+        "path": "/tasks/3bf49671-a6b5-4f3d-b3e8-2debd5646d70",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer gk_…"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Task not found"
+          }
+        }
+      }
+    },
+    {
+      "id": "task-unauthorized",
+      "title": "No API key",
+      "operation": {
+        "method": "GET",
+        "path": "/tasks/{task_id}"
+      },
+      "at": "2026-12-11T19:30:15.441Z",
+      "request": {
+        "method": "GET",
+        "path": "/tasks/3cc6c169-2213-46cd-a9e4-5cb9ebdc18d3",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "id": "list-bad-status",
+      "title": "Unknown status filter",
+      "operation": {
+        "method": "GET",
+        "path": "/tasks"
+      },
+      "at": "2026-12-11T19:30:15.552Z",
+      "request": {
+        "method": "GET",
+        "path": "/tasks?status=done",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer gk_…"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "error": {
+            "code": "INVALID_REQUEST",
+            "message": "Failed to deserialize query string: unknown variant `done`, expected one of `queued`, `processing`, `ready`, `failed`, `expired`"
+          }
+        }
+      }
+    },
+    {
+      "id": "list-unauthorized",
+      "title": "No API key",
+      "operation": {
+        "method": "GET",
+        "path": "/tasks"
+      },
+      "at": "2026-12-11T19:30:15.714Z",
+      "request": {
+        "method": "GET",
+        "path": "/tasks",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "error": {
+            "code": "UNAUTHORIZED",
+            "message": "Unauthorized"
+          }
+        }
+      }
+    }
+  ]
+}

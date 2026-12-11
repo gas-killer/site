@@ -47,6 +47,8 @@ The Gas Killer router and operators are shut down for now. `SERVICE_DORMANT` in 
 
 `/life` is an archive: the final board and every run are in `lib/life/snapshot.json`. If the board ever moves again, refresh it with `node scripts/snapshot-life.mjs` (set `RPC_SEPOLIA` to use your own RPC).
 
+The API reference shows real responses the router gave before it went down, from `content/api-recordings.json`. `scripts/capture-api.mjs` recorded them (it needs the router running, an API key and a funded Sepolia wallet; see its header).
+
 ## Scripts
 
 | Script | Description |
