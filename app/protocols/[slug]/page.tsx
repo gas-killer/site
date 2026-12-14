@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
-import { ArrowRight, ExternalLink, Info } from "lucide-react"
+import { ArrowRight, ExternalLink } from "lucide-react"
 import { listedProtocols as protocols } from "@/lib/protocols"
 import { Header } from "@/components/header"
 import { ProtocolBackLink, ProtocolsLink } from "@/components/protocol-back-link"
@@ -66,19 +66,10 @@ export default async function ProtocolPage({ params }: Props) {
             <ProtocolBackLink slug={slugOf(p.info.path)} />
           </Suspense>
 
-          <div className="space-y-6">
+          <div>
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white">
               {p.saving}% less gas for {p.name}.
             </h1>
-            {p.experimental && (
-              <div className="flex gap-3 rounded-lg border border-amber-400/30 bg-amber-950/30 p-4 text-sm leading-relaxed text-amber-100/90">
-                <Info className="mt-0.5 size-4 shrink-0 text-amber-300" aria-hidden />
-                <p>
-                  <span className="font-semibold text-amber-100">Experimental.</span> These savings are achievable
-                  in an experimental Gas Killer setup that isn&apos;t generally available yet.
-                </p>
-              </div>
-            )}
           </div>
 
           <Card className="border-white/10 bg-zinc-950 text-zinc-200 overflow-hidden">

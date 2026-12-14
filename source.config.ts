@@ -35,8 +35,7 @@ export const protocols = defineCollections({
     // figure doesn't hold up under the current analyzer. The page stays here for when it's measured again.
     listed: z.boolean().default(true),
     // True when the figure comes from the analyzer's experimental mode (pinAllReads), which Gas Killer doesn't
-    // settle with yet. The protocol page and the analyzer's results say so, and the page's analyzer link runs it
-    // the same way.
+    // settle with yet. The page's analyzer link runs it the same way.
     experimental: z.boolean().default(false),
   }),
 })
