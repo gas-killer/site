@@ -21,14 +21,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # `openapi.json` is vendored from gas-killer/service rather than authored here, so this
-      # reports a copy that has fallen behind the router. It never repairs the drift: a mismatch
-      # should reach a person, because the spec diff is the API change under review.
-      - name: Check the vendored OpenAPI document
-        run: npm run check:openapi
+      # `openapi.json` is vendored from gas-killer/service. CI no longer checks it against
+      # service main: that repo went private (2026-12-14) and the service is dormant, so its API
+      # isn't changing. Sync by hand with `npm run check:openapi` / `sync:openapi` (needs a token).
 
       # The reference pages are generated from that document, so a sync landed without a
-      # regeneration would leave pages describing the previous API while the check above passes.
+      # regeneration would leave pages describing the previous API.
       - name: Check the API reference matches the document
         run: |
           npm run generate:api

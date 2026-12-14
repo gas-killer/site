@@ -12,9 +12,13 @@
  *
  * After a sync that changes anything, re-run `npm run generate:api` and commit both.
  *
- * `--check` runs in CI. It only reports drift, never repairs it, so a mismatch always reaches a
- * human rather than being papered over by a bot commit. It exits 1 on drift and 2 when the
- * source could not be read at all.
+ * `--check` only reports drift, never repairs it, so a mismatch always reaches a human rather
+ * than being papered over by a bot commit. It exits 1 on drift and 2 when the source could not
+ * be read at all.
+ *
+ * gas-killer/service is private (since 2026-12-14), so both need a GitHub token that can read it,
+ * in GH_TOKEN or GITHUB_TOKEN (for example `GH_TOKEN=$(gh auth token) npm run check:openapi`).
+ * CI no longer runs the check: the service is dormant and its API isn't changing.
  */
 import { readFile, writeFile } from "node:fs/promises"
 
@@ -27,16 +31,19 @@ const check = process.argv.includes("--check")
 // an API change under review. They exit differently so a red build says which happened.
 const UNREACHABLE = 2
 
+const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN
+
 let response
 try {
-  response = await fetch(SOURCE)
+  response = await fetch(SOURCE, token ? { headers: { Authorization: `token ${token}` } } : {})
 } catch (error) {
   console.error(`[sync-openapi] could not reach ${SOURCE}: ${error.message}`)
   process.exit(UNREACHABLE)
 }
 
 if (!response.ok) {
-  console.error(`[sync-openapi] fetching ${SOURCE} failed: ${response.status}`)
+  const hint = token ? "" : " (gas-killer/service is private: set GH_TOKEN or GITHUB_TOKEN)"
+  console.error(`[sync-openapi] fetching ${SOURCE} failed: ${response.status}${hint}`)
   process.exit(UNREACHABLE)
 }
 
