@@ -64,15 +64,25 @@ async function analyze(request: NextRequest, run: AnalyzerRun, deadline: number)
     ])
     run.target = info.to
     run.gasUsed = info.gasUsed
+    const prestateDiff = typeof prestate === "string" ? null : prestate.diff
+    let pinnedError: string | null = null
     const [analysis, price] = await Promise.all([
-      fromPrestate(prestate, info).then(async (pre) =>
-        pre.result
-          ? { result: pre.result, method: "prestate" as const, prestateSkipped: null }
-          : {
-              result: await fromTrace(url, network, txHash, info, typeof prestate === "string" ? null : prestate.diff, deadline),
-              method: "trace" as const,
-              prestateSkipped: pre.skipped,
-            },
+      // First with every read pinned by its code, the largest saving the analysis finds. That needs the full trace
+      // with the callees replayed; when it can't run, the estimate falls back to the reads checked.
+      fromTrace(url, network, txHash, info, prestateDiff, true, deadline).then(
+        (result) => ({ result, method: "trace" as const, prestateSkipped: null }),
+        async (e: unknown) => {
+          pinnedError = e instanceof Error ? e.message : String(e)
+          const pre = await fromPrestate(prestate, info)
+          if (pre.result) return { result: pre.result, method: "prestate" as const, prestateSkipped: null }
+          // A trace too large or too slow to analyze pinned is no quicker unpinned.
+          if (e instanceof AnalyzerError && (e.code === "trace_too_large" || e.status === 504)) throw e
+          return {
+            result: await fromTrace(url, network, txHash, info, prestateDiff, false, deadline),
+            method: "trace" as const,
+            prestateSkipped: pre.skipped,
+          }
+        },
       ),
       usdPrice(network),
     ])
@@ -86,6 +96,8 @@ async function analyze(request: NextRequest, run: AnalyzerRun, deadline: number)
       calleesExecuted: analysis.result.callees_executed,
       replayError: analysis.result.replay_error,
       skippedOpcodes: analysis.result.skipped_opcodes,
+      pinAllReads: analysis.result.pin_all_reads ?? false,
+      pinnedError,
     }
 
     const response: AnalyzeResponse = {
@@ -149,7 +161,9 @@ async function fromPrestate(
 /**
  * The analysis from the full struct-log trace, one per instance at a time since traces can be huge.
  * The wait, download and analysis share what's left before `deadline`. `prestateDiff`, when the
- * prestate tracers ran, gives the analysis the state the transaction started from.
+ * prestate tracers ran, gives the analysis the state the transaction started from. `pinAllReads` needs the
+ * callees replayed, so it fails rather than fall back when their prestate can't be fetched, or when the replay
+ * fails; the caller falls back instead.
  */
 async function fromTrace(
   url: string,
@@ -157,6 +171,7 @@ async function fromTrace(
   txHash: string,
   info: Info,
   prestateDiff: string | null,
+  pinAllReads: boolean,
   deadline: number,
 ): Promise<AnalyzeTraceResult> {
   const turnWait = Math.min(MAX_TURN_WAIT_MS, deadline - Date.now() - MIN_TRACE_WORK_MS)
@@ -174,6 +189,9 @@ async function fromTrace(
       }),
       info.to ? fetchPrestate(url, txHash).catch(() => null) : null,
     ])
+    if (pinAllReads && !prestate) {
+      throw new AnalyzerError(502, "Pinning reads replays the contracts this transaction calls, and their state couldn't be fetched.")
+    }
     const fetched = Date.now()
     const size = trace.byteLength
     const outcome = await analyzeTrace(
@@ -186,6 +204,7 @@ async function fromTrace(
       // The analyzer seeds the diff into the origin's storage, so it refuses one without an origin.
       info.to ? prestateDiff : null,
       prestate ? { prestate, gasPrice: info.effectiveGasPrice, timestamp: info.blockTimestamp, chainId: info.chainId } : null,
+      pinAllReads,
       deadline - fetched,
     )
     // One line per struct-log analysis, for tuning MAX_TRACE_BYTES and the budget from real traffic.

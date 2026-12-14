@@ -7,22 +7,22 @@ saving: 78
 fn: "Private transfer / unshield"
 tx: "0xaa357a4824001aed7173b3bc7d976f997fc7839def4c56ec070db97ec2121bc4"
 gasUsed: 1085832
-saved: 848513
-description: "Gas Killer could cut the gas cost of Railgun's private transfers by 59–83%, about 71% on a typical transaction."
+saved: 848117
+description: "Gas Killer could cut the gas cost of Railgun's private transfers by 59–78%, about 70% on a typical transaction."
 ---
-Gas Killer could cut the gas cost of Railgun's private transfers by **59–83%**, about 71% on a typical transaction. We measured this on real mainnet calls to the Railgun smart wallet, and every direct call saved. Most of the gas goes to ZK proof verification and Poseidon hashing.
+Gas Killer could cut the gas cost of Railgun's private transfers by **59–78%**, about 70% on a typical transaction. We measured this on real mainnet calls to the Railgun smart wallet, and every direct call saved. Most of the gas goes to ZK proof verification and Poseidon hashing.
 
 ## What we measured
 
-All six direct calls we measured save between 59% and 83%, covering private transfers and shields. Calls bundled through RelayAdapt don't save: the three we measured would cost as much or more settled through Gas Killer, so they aren't shown.
+All six direct calls we measured save between 59% and 78%, covering private transfers and shields. Calls bundled through RelayAdapt don't save: the three we measured would cost as much or more settled through Gas Killer, so they aren't shown.
 
 | Transaction | Function | Gas today | Gas saved | Saving |
 | --- | --- | --: | --: | --: |
-| [0xe7e605b6…](https://etherscan.io/tx/0xe7e605b6520aaf757f4531a88af4966866d86fee61ec06e93b3423b30a934adc) | private transfer / unshield | 1,615,755 | 1,333,495 | **82.5%** |
-| [0xaa357a48…](https://etherscan.io/tx/0xaa357a4824001aed7173b3bc7d976f997fc7839def4c56ec070db97ec2121bc4) | private transfer / unshield | 1,085,832 | 848,513 | **78.1%** |
+| [0xaa357a48…](https://etherscan.io/tx/0xaa357a4824001aed7173b3bc7d976f997fc7839def4c56ec070db97ec2121bc4) | private transfer / unshield | 1,085,832 | 848,117 | **78.1%** |
+| [0xe7e605b6…](https://etherscan.io/tx/0xe7e605b6520aaf757f4531a88af4966866d86fee61ec06e93b3423b30a934adc) | private transfer / unshield | 1,615,755 | 1,235,139 | **76.4%** |
 | [0x39a67a29…](https://etherscan.io/tx/0x39a67a2964b675ccd1be1939c513b46f62cae71c3f320bece6acdaf71934b3ae) | private transfer / unshield | 1,131,080 | 802,258 | **70.9%** |
-| [0x0376edd3…](https://etherscan.io/tx/0x0376edd36b0c9211b1a38f41e5f1c04233478ca4dcf7d4852ef313deb1c57ade) | `shield` | 724,515 | 482,244 | **66.6%** |
-| [0x6837bb8d…](https://etherscan.io/tx/0x6837bb8d629ee0dce5f045acfc6c1e296df4abe1907897820bf621462dc23425) | `shield` | 758,741 | 471,139 | **62.1%** |
+| [0x0376edd3…](https://etherscan.io/tx/0x0376edd36b0c9211b1a38f41e5f1c04233478ca4dcf7d4852ef313deb1c57ade) | `shield` | 724,515 | 486,717 | **67.2%** |
+| [0x6837bb8d…](https://etherscan.io/tx/0x6837bb8d629ee0dce5f045acfc6c1e296df4abe1907897820bf621462dc23425) | `shield` | 758,741 | 476,483 | **62.8%** |
 | [0x792a8e57…](https://etherscan.io/tx/0x792a8e5783cec82cc456d83f0f1703a2bf71eafa05984a17896809bd952567cc) | private transfer / unshield | 484,303 | 286,751 | **59.2%** |
 
 Railgun processes roughly 106 of these transactions a day, so the saving recurs on each one.

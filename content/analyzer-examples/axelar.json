@@ -12,10 +12,12 @@
       "signature_verification_gas": 50000,
       "unpinned_code_reads": [
         "0xe3b83f79fbf01b25659f8a814945ab82186a8ad0"
-      ]
+      ],
+      "pin_all_reads": true,
+      "checked_reads": []
     },
     "method": "trace",
-    "prestateSkipped": "regular CALL to Some(0xe3b83f79fbf01b25659f8a814945ab82186a8ad0) at target depth (needs CALL replay)",
+    "prestateSkipped": null,
     "tx": {
       "hash": "0x5c2f7ca332352d4d7c14ca04f79bef27775c6fc760045809d1b3ff72f923a345",
       "network": "ethereum",

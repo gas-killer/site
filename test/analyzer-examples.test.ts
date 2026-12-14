@@ -20,9 +20,15 @@ describe("example analyses", () => {
     expect(nested?.owned.join(",")).toBe(frontmatter(slug, "owned"))
   })
 
+  // The analyzer pins every read whenever it can, so an example has to show that run too.
+  it.each(Object.keys(EXAMPLE_ANALYSES))("%s pins every read, as the analyzer does", async (slug) => {
+    const { response } = await EXAMPLE_ANALYSES[slug]()
+    expect(response.result.pin_all_reads).toBe(true)
+  })
+
   it("prices the saving as the protocol page reports it", async () => {
     const { response, nested } = await EXAMPLE_ANALYSES["privacy-pools"]()
-    expect(response.tx.gasUsed - gasKillerEstimate(response.result, nested?.analysis)).toBe(268_015)
+    expect(response.tx.gasUsed - gasKillerEstimate(response.result, nested?.analysis)).toBe(270_638)
   })
 
   it("counts what nesting gains over the target alone", async () => {
