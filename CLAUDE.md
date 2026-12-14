@@ -16,7 +16,7 @@ That branch is never merged into `main`. Changes production needs go on `dormant
 ```bash
 npm ci
 npm run dev
-npm run check:openapi     # API docs must match service/router/docs/openapi.json
+GH_TOKEN=$(gh auth token) npm run check:openapi   # API docs vs service/router/docs/openapi.json (service is private; not run in CI)
 npm test                  # needs TEST_DATABASE_URL (a throwaway Postgres)
 npm run build
 ```
