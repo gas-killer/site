@@ -9,7 +9,7 @@ import "./life.css"
 
 // Self-hosted for the same reason as the fonts in app/layout.tsx.
 const mono = localFont({
-  src: "../../public/fonts/JetBrainsMono-latin-var.woff2",
+  src: "../../public/fonts/JetBrainsMono-var.woff2",
   weight: "400 500",
   variable: "--font-life-mono",
   display: "swap",
