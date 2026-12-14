@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { mostGasInCallees } from "@/lib/analyzer-utils"
+import { gasKillerEstimate, mostGasInCallees } from "@/lib/analyzer-utils"
+import type { AnalyzeTraceResult, FrameTreeAnalysis } from "@/lib/wasm/analyzer"
 
 describe("mostGasInCallees", () => {
   it("holds once the callees spent at least half the gas", () => {
@@ -12,5 +13,27 @@ describe("mostGasInCallees", () => {
   it("doesn't hold without calls or gas", () => {
     expect(mostGasInCallees(0, 1_000)).toBe(false)
     expect(mostGasInCallees(0, 0)).toBe(false)
+  })
+})
+
+describe("gasKillerEstimate", () => {
+  const result = { gas_estimate: 300_000, signature_verification_gas: 50_000 } as AnalyzeTraceResult
+  const tree = { root_only_gas: 340_000, nested_gas: 200_000 } as FrameTreeAnalysis
+
+  it("is the target alone without a nested run", () => {
+    expect(gasKillerEstimate(result)).toBe(350_000)
+  })
+
+  it("applies nesting's gain to the target alone with reads checked", () => {
+    expect(gasKillerEstimate({ ...result, pin_all_reads: true }, { ...tree, checked_alone_gas: 330_000 })).toBe(240_000)
+  })
+
+  it("prices a pinned result's nesting from the frame tree alone when the checked run is missing", () => {
+    // Applying the checked gain to the pinned 300,000 would count the pinned reads' saving twice.
+    expect(gasKillerEstimate({ ...result, pin_all_reads: true }, tree)).toBe(250_000)
+  })
+
+  it("applies the gain to an unpinned result as before", () => {
+    expect(gasKillerEstimate(result, tree)).toBe(210_000)
   })
 })

@@ -58,7 +58,8 @@
         }
       ],
       "not_nested": [],
-      "skipped_opcodes": []
+      "skipped_opcodes": [],
+      "checked_alone_gas": 290017
     },
     "owned": [
       "0xe3b83f79fbf01b25659f8a814945ab82186a8ad0"
