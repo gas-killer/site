@@ -102,12 +102,12 @@ const WORKER_PATH = path.join(process.cwd(), "lib/wasm/analyze-worker.mjs")
 let compiled: Promise<WebAssembly.Module> | undefined
 
 // `wasmBytes` is the analyzer's wasm memory when it finished, if it got that far.
-type Failure = { ok: false; kind: "rpc" | "too_large" | "analysis" | "timeout" | "crashed"; message: string; wasmBytes?: number }
+export type Failure = { ok: false; kind: "rpc" | "too_large" | "analysis" | "timeout" | "crashed"; message: string; wasmBytes?: number }
 
 // `bytes` is the trace, handed back by the worker unless it timed out or crashed, for another analysis of it.
 export type AnalysisOutcome = ({ ok: true; result: AnalyzeTraceResult; wasmBytes?: number } | Failure) & { bytes?: Uint8Array }
 
-export type FrameTreeOutcome = { ok: true; result: FrameTreeAnalysis; wasmBytes?: number } | Failure
+export type FrameTreeOutcome = ({ ok: true; result: FrameTreeAnalysis; wasmBytes?: number } | Failure) & { bytes?: Uint8Array }
 
 export type PrestateOutcome =
   | { ok: true; eligible: true; result: AnalyzeTraceResult }

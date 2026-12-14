@@ -17,7 +17,7 @@ import { usdPrice } from "@/lib/analyzer/price"
 import { oneAtATime } from "@/lib/analyzer/serial"
 import { signShare } from "@/lib/analyzer/share"
 import { type AnalyzerRun, failRun, recordRun, startRun } from "@/lib/analyzer/usage"
-import { analyzePrestate, analyzeTrace, type AnalyzeResponse, type AnalyzeTraceResult } from "@/lib/wasm/analyzer"
+import { analyzePrestate, analyzeTrace, type AnalyzeResponse, type AnalyzeTraceResult, type Failure } from "@/lib/wasm/analyzer"
 
 // Hobby's ceiling. Traces are analyzed here rather than in the browser because they routinely run
 // to tens of MB, far past the 4.5MB a function may return.
@@ -149,9 +149,9 @@ type Analysis = {
 
 /**
  * The transaction's estimate, from the struct-log trace with every read pinned by its code when that can run: the
- * largest saving the analysis finds. The prestate analysis runs alongside, since it's cheap, and stands in when
- * pinning can't run, and when the trace can't be had at all (the instance is busy, or it's too large or too
- * slow). Otherwise the trace already downloaded is analyzed again with its reads checked.
+ * largest saving the analysis finds. The prestate analysis stands in when pinning can't run, and when the trace
+ * can't be had at all (the instance is busy, or it's too large or too slow). Otherwise the trace already
+ * downloaded is analyzed again with its reads checked.
  */
 async function analyzeTransaction(
   url: string,
@@ -161,14 +161,16 @@ async function analyzeTransaction(
   prestate: PrestateTraces | string,
   deadline: number,
 ): Promise<Analysis> {
-  // Never rejects, since it may be left unawaited when the pinned trace answers first.
-  const pre: Promise<PrestateOutcome> = fromPrestate(prestate, info).catch((e: unknown) => ({
-    skipped: `prestate analysis failed: ${errorText(e)}`,
-  }))
+  // Started only when it's needed, so its wasm worker never runs beside a large trace's, and at most once.
+  let started: Promise<PrestateOutcome> | undefined
+  const pre = (): Promise<PrestateOutcome> =>
+    (started ??= fromPrestate(prestate, info).catch(
+      (e: unknown): PrestateOutcome => ({ skipped: `prestate analysis failed: ${errorText(e)}` }),
+    ))
   try {
     return await fromTrace(url, network, txHash, info, typeof prestate === "string" ? null : prestate.diff, pre, deadline)
   } catch (e) {
-    const fallback = await pre
+    const fallback = await pre()
     if (fallback.result) {
       return { result: fallback.result, method: "prestate", prestateSkipped: null, pinnedError: errorText(e) }
     }
@@ -188,7 +190,7 @@ async function fromTrace(
   txHash: string,
   info: Info,
   prestateDiff: string | null,
-  pre: Promise<PrestateOutcome>,
+  pre: () => Promise<PrestateOutcome>,
   deadline: number,
 ): Promise<Analysis> {
   const turnWait = Math.min(MAX_TURN_WAIT_MS, deadline - Date.now() - MIN_TRACE_WORK_MS)
@@ -245,19 +247,25 @@ async function fromTrace(
 
     // Pinning replays the callees, so it needs their prestate and a target.
     let bytes: Uint8Array | undefined = downloaded
+    let failed: Failure | undefined
     let pinnedError = !info.to ? "transaction has no target address" : replay ? null : "the callees' prestate couldn't be fetched"
     if (!pinnedError) {
       const pinned = await analyze(downloaded, true)
       if (pinned.ok) return { result: pinned.result, method: "trace", prestateSkipped: null, pinnedError: null }
       pinnedError = pinned.message
+      if (pinned.kind === "too_large") throw traceTooLarge(`RPC error: ${pinned.message}`)
       // Back from the worker unless it timed out or crashed.
       bytes = pinned.bytes
-      if (pinned.kind === "too_large") throw traceTooLarge(`RPC error: ${pinned.message}`)
-      if (!bytes) throw outcomeError(pinned)
+      if (!bytes) failed = pinned
     }
     // The prestate form, when the call has one, stands in as it did before reads were pinned.
-    const fallback = await pre
+    const fallback = await pre()
     if (fallback.result) return { result: fallback.result, method: "prestate", prestateSkipped: null, pinnedError }
+    if (!bytes) {
+      // A crashed worker took the trace with it; fetch it again if there's time. A timed-out one used the time up.
+      if (failed?.kind === "timeout" || deadline - Date.now() < MIN_TRACE_WORK_MS) throw outcomeError(failed!)
+      bytes = await fetchTrace(url, txHash, deadline - Date.now() - MIN_ANALYSIS_MS)
+    }
     const checked = await analyze(bytes, false)
     if (checked.ok) return { result: checked.result, method: "trace", prestateSkipped: fallback.skipped, pinnedError }
     throw checked.kind === "too_large" ? traceTooLarge(`RPC error: ${checked.message}`) : outcomeError(checked)
