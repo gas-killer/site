@@ -3,21 +3,21 @@ network: "ethereum"
 title: "Gas Killer × Securitize"
 name: "Securitize"
 area: "RWA"
-saving: 61
+saving: 63
 fn: "BUIDL transfer"
 tx: "0x2f83819933c4a9d645f00d51e738b25a4181f6e49e9f0ed42f8372c2ecd6cb8c"
 gasUsed: 1139537
-saved: 696469
+saved: 721813
 owned: "0x07a1ebfb9a9a421249ddc71bddb8860cc077e3a9"
-description: "Gas Killer could cut the gas cost of large BUIDL transfers by up to 61%: about 696,000 of the 1,140,000 gas a single transfer spends today."
+description: "Gas Killer could cut the gas cost of large BUIDL transfers by up to 63%: about 722,000 of the 1,140,000 gas a single transfer spends today."
 ---
-Gas Killer could cut the gas cost of large BUIDL transfers by up to **61%**: about 696,000 of the 1,140,000 gas a single transfer spends today. We measured this on real Ethereum mainnet BUIDL transfers. Almost all of that gas goes to compliance checks in Securitize's compliance-service contract, so the saving assumes that contract settles through Gas Killer too, as a nested frame.
+Gas Killer could cut the gas cost of large BUIDL transfers by up to **63%**: about 722,000 of the 1,140,000 gas a single transfer spends today. We measured this on real Ethereum mainnet BUIDL transfers. Almost all of that gas goes to compliance checks in Securitize's compliance-service contract, so the saving assumes that contract settles through Gas Killer too, as a nested frame.
 
 ## What we measured
 
-The two large transfers we measured save 55–61%, because they spend about 1M gas on compliance checks. Smaller transfers don't save: the four we measured, of 184,000–248,000 gas, would cost 38–52% more settled through Gas Killer, so they aren't shown.
+The two large transfers we measured save 57–63%, because they spend about 1M gas on compliance checks. Smaller transfers, of 184,000–248,000 gas, don't save: they would cost more settled through Gas Killer, so they aren't shown.
 
 | Transaction | Function | Gas today | Gas saved | Saving |
 | --- | --- | --: | --: | --: |
-| [0x2f838199…](https://etherscan.io/tx/0x2f83819933c4a9d645f00d51e738b25a4181f6e49e9f0ed42f8372c2ecd6cb8c) | BUIDL `transfer` | 1,139,537 | 696,469 | **61.1%** |
-| [0x8457c64c…](https://etherscan.io/tx/0x8457c64cf0289168cbb7a1095d3ceeef47883b59a9384259c72128b2f13bffa6) | BUIDL `transfer` | 1,006,353 | 553,264 | **55.0%** |
+| [0x2f838199…](https://etherscan.io/tx/0x2f83819933c4a9d645f00d51e738b25a4181f6e49e9f0ed42f8372c2ecd6cb8c) | BUIDL `transfer` | 1,139,537 | 721,813 | **63.3%** |
+| [0x8457c64c…](https://etherscan.io/tx/0x8457c64cf0289168cbb7a1095d3ceeef47883b59a9384259c72128b2f13bffa6) | BUIDL `transfer` | 1,006,353 | 578,598 | **57.5%** |

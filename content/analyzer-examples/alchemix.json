@@ -18,7 +18,7 @@
       "checked_reads": []
     },
     "method": "trace",
-    "prestateSkipped": "experimental mode needs the full trace",
+    "prestateSkipped": null,
     "tx": {
       "hash": "0x7168b87c279403cbb40599b9003a8d740db2c4b3c94cc573e2a0a1e536fd368e",
       "network": "ethereum",
@@ -28,7 +28,16 @@
       "gasUsed": 1560331,
       "effectiveGasPrice": "219500304"
     },
-    "callees": []
+    "callees": [
+      {
+        "address": "0x0100546f2cd4c9d97f798ffc9755e47865ff7ee6",
+        "gasUsed": 22255
+      },
+      {
+        "address": "0xb8ffc3cd6e7cf5a098a1c92f48009765b24088dc",
+        "gasUsed": 17078
+      }
+    ]
   },
   "nested": null
 }

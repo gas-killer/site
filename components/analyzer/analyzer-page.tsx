@@ -11,7 +11,6 @@ import { Label } from "@/components/ui/label"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Spinner } from "@/components/ui/spinner"
-import { Switch } from "@/components/ui/switch"
 import { Header } from "@/components/header"
 import type { AnalyzeResponse } from "@/lib/wasm/analyzer"
 import { EXAMPLE_ANALYSES, type ExampleAnalysis, type ExampleSummary } from "@/lib/analyzer-examples"
@@ -72,7 +71,7 @@ export function AnalyzerPage({
   usdPrice,
 }: {
   signedIn: boolean
-  linked?: { network: string; tx: string; owned: string[]; pinAllReads: boolean }
+  linked?: { network: string; tx: string; owned: string[] }
   examples: ExampleSummary[]
   usdPrice: number | null
 }) {
@@ -85,7 +84,6 @@ export function AnalyzerPage({
   const [txHash, setTxHash] = useState(linked?.tx ?? "")
   const [selectedNetwork, setSelectedNetwork] = useState(linked?.network ?? NETWORKS[0]?.id ?? "")
   const [owned, setOwned] = useState<string[]>(linked?.owned ?? [])
-  const [pinAllReads, setPinAllReads] = useState(linked?.pinAllReads ?? false)
 
   useEffect(() => {
     if (!picked || loaded?.slug === picked.slug) return
@@ -108,15 +106,14 @@ export function AnalyzerPage({
       const resp = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ network: selectedNetwork, txHash: txHash.trim(), pinAllReads }),
+        body: JSON.stringify({ network: selectedNetwork, txHash: txHash.trim() }),
       })
       const body = await resp.json().catch(() => null)
       if (!resp.ok) {
         dispatch({ type: "RUN_ERROR", error: { message: errorMessage(body, resp), code: body?.code } })
         return
       }
-      // The nested estimate doesn't pin reads, so an experimental run leaves the contracts out.
-      dispatch({ type: "RUN_SUCCESS", response: body, owned: body.result?.pin_all_reads ? [] : submittedOwned })
+      dispatch({ type: "RUN_SUCCESS", response: body, owned: submittedOwned })
     } catch (e) {
       dispatch({ type: "RUN_ERROR", error: { message: e instanceof Error ? e.message : String(e) } })
     }
@@ -256,7 +253,7 @@ export function AnalyzerPage({
                   />
                 </div>
 
-                <Collapsible defaultOpen={linked?.pinAllReads}>
+                <Collapsible>
                   <CollapsibleTrigger
                     disabled={formDisabled}
                     className="group inline-flex items-center gap-1 text-sm text-zinc-400 hover:text-white disabled:pointer-events-none disabled:opacity-50"
@@ -264,28 +261,11 @@ export function AnalyzerPage({
                     Advanced
                     <ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden />
                   </CollapsibleTrigger>
-                  <CollapsibleContent className="space-y-6 pt-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="owned" className="text-zinc-400 text-xs uppercase tracking-widest">
-                        Contracts you control
-                      </Label>
-                      <AddressInput
-                        id="owned"
-                        addresses={owned}
-                        onChange={setOwned}
-                        disabled={formDisabled || pinAllReads}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="flex w-fit items-center gap-3 text-sm text-zinc-300">
-                        <Switch checked={pinAllReads} onCheckedChange={setPinAllReads} disabled={formDisabled} />
-                        Experimental mode
-                      </label>
-                      <p className="max-w-2xl text-sm leading-relaxed text-zinc-500">
-                        Estimates the saving in an experimental Gas Killer setup that isn&apos;t generally available
-                        yet. Nested settlement doesn&apos;t apply.
-                      </p>
-                    </div>
+                  <CollapsibleContent className="space-y-2 pt-4">
+                    <Label htmlFor="owned" className="text-zinc-400 text-xs uppercase tracking-widest">
+                      Contracts you control
+                    </Label>
+                    <AddressInput id="owned" addresses={owned} onChange={setOwned} disabled={formDisabled} />
                   </CollapsibleContent>
                 </Collapsible>
               </CardContent>

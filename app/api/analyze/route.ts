@@ -46,12 +46,9 @@ export async function POST(request: NextRequest) {
 }
 
 async function analyze(request: NextRequest, run: AnalyzerRun, deadline: number): Promise<Response> {
-  const body = (await request.json().catch(() => null)) as { network?: unknown; txHash?: unknown; pinAllReads?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { network?: unknown; txHash?: unknown } | null
   const network = body?.network
   const txHash = typeof body?.txHash === "string" ? body.txHash.trim() : ""
-  // Experimental mode: pins every external read by its code, which Gas Killer doesn't settle with yet. Only the
-  // full trace with its callees replayed supports it.
-  const pinAllReads = body?.pinAllReads === true
   run.network = typeof network === "string" ? network : null
   run.txHash = txHash || null
   if (typeof network !== "string" || !TX_HASH.test(txHash)) {
@@ -68,19 +65,24 @@ async function analyze(request: NextRequest, run: AnalyzerRun, deadline: number)
     run.target = info.to
     run.gasUsed = info.gasUsed
     const prestateDiff = typeof prestate === "string" ? null : prestate.diff
-    const prestatePath: ReturnType<typeof fromPrestate> = pinAllReads
-      ? Promise.resolve({ skipped: "experimental mode needs the full trace" })
-      : fromPrestate(prestate, info)
+    let pinnedError: string | null = null
     const [analysis, price] = await Promise.all([
-      prestatePath.then(
-        async (pre) =>
-          pre.result
-            ? { result: pre.result, method: "prestate" as const, prestateSkipped: null }
-            : {
-                result: await fromTrace(url, network, txHash, info, prestateDiff, pinAllReads, deadline),
-                method: "trace" as const,
-                prestateSkipped: pre.skipped,
-              },
+      // First with every read pinned by its code, the largest saving the analysis finds. That needs the full trace
+      // with the callees replayed; when it can't run, the estimate falls back to the reads checked.
+      fromTrace(url, network, txHash, info, prestateDiff, true, deadline).then(
+        (result) => ({ result, method: "trace" as const, prestateSkipped: null }),
+        async (e: unknown) => {
+          pinnedError = e instanceof Error ? e.message : String(e)
+          const pre = await fromPrestate(prestate, info)
+          if (pre.result) return { result: pre.result, method: "prestate" as const, prestateSkipped: null }
+          // A trace too large or too slow to analyze pinned is no quicker unpinned.
+          if (e instanceof AnalyzerError && (e.code === "trace_too_large" || e.status === 504)) throw e
+          return {
+            result: await fromTrace(url, network, txHash, info, prestateDiff, false, deadline),
+            method: "trace" as const,
+            prestateSkipped: pre.skipped,
+          }
+        },
       ),
       usdPrice(network),
     ])
@@ -94,22 +96,20 @@ async function analyze(request: NextRequest, run: AnalyzerRun, deadline: number)
       calleesExecuted: analysis.result.callees_executed,
       replayError: analysis.result.replay_error,
       skippedOpcodes: analysis.result.skipped_opcodes,
-      pinAllReads,
+      pinAllReads: analysis.result.pin_all_reads ?? false,
+      pinnedError,
     }
 
     const response: AnalyzeResponse = {
       ...analysis,
-      // An experimental figure gets no share link, since the shared page would show it as a settled saving.
-      share: pinAllReads
-        ? ""
-        : signShare({
-            network,
-            hash: txHash,
-            gasUsed: info.gasUsed,
-            estimate,
-            gasPrice: info.effectiveGasPrice.toString(),
-            nested: false,
-          }),
+      share: signShare({
+        network,
+        hash: txHash,
+        gasUsed: info.gasUsed,
+        estimate,
+        gasPrice: info.effectiveGasPrice.toString(),
+        nested: false,
+      }),
       tx: {
         hash: txHash,
         network,
@@ -120,8 +120,7 @@ async function analyze(request: NextRequest, run: AnalyzerRun, deadline: number)
         effectiveGasPrice: info.effectiveGasPrice.toString(),
       },
       usdPrice: price,
-      // None to offer in experimental mode: the nested estimate doesn't pin reads.
-      callees: pinAllReads ? [] : typeof prestate === "string" ? null : info.to ? calleesFromCallFrame(prestate.frame, info.to) : [],
+      callees: typeof prestate === "string" ? null : info.to ? calleesFromCallFrame(prestate.frame, info.to) : [],
     }
     return Response.json(response)
   } catch (e) {
@@ -163,7 +162,8 @@ async function fromPrestate(
  * The analysis from the full struct-log trace, one per instance at a time since traces can be huge.
  * The wait, download and analysis share what's left before `deadline`. `prestateDiff`, when the
  * prestate tracers ran, gives the analysis the state the transaction started from. `pinAllReads` needs the
- * callees replayed, so it fails rather than fall back when their prestate can't be fetched.
+ * callees replayed, so it fails rather than fall back when their prestate can't be fetched, or when the replay
+ * fails; the caller falls back instead.
  */
 async function fromTrace(
   url: string,
@@ -190,7 +190,7 @@ async function fromTrace(
       info.to ? fetchPrestate(url, txHash).catch(() => null) : null,
     ])
     if (pinAllReads && !prestate) {
-      throw new AnalyzerError(502, "Experimental mode replays the contracts this transaction calls, and their state couldn't be fetched. Try again.")
+      throw new AnalyzerError(502, "Pinning reads replays the contracts this transaction calls, and their state couldn't be fetched.")
     }
     const fetched = Date.now()
     const size = trace.byteLength

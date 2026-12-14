@@ -53,8 +53,7 @@ export default async function ProtocolPage({ params }: Props) {
   const network = NETWORKS.find((n) => n.id === p.network)
   const withGk = p.gasUsed - p.saved
   const percent = savedPercent(p.gasUsed, withGk)
-  const analyzerHref =
-    `/analyzer?network=${p.network}&tx=${p.tx}${p.owned ? `&owned=${p.owned}` : ""}` + (p.experimental ? "&pinAllReads=1" : "")
+  const analyzerHref = `/analyzer?network=${p.network}&tx=${p.tx}${p.owned ? `&owned=${p.owned}` : ""}`
 
   return (
     <div className="flex min-h-screen flex-col bg-black text-zinc-200">
