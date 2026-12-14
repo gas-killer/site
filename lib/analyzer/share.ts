@@ -1,6 +1,8 @@
 import "server-only"
 import { createHmac, timingSafeEqual } from "node:crypto"
+import { nestedEstimate } from "@/lib/analyzer-utils"
 import { NETWORKS } from "@/lib/networks"
+import type { FrameTreeAnalysis } from "@/lib/wasm/analyzer"
 
 /** The figures a share link shows, as the analyzer produced them. */
 export interface SharedResult {
@@ -56,13 +58,19 @@ export function verifyShare(token: string): SharedResult | null {
 
 /**
  * The share link for the nested estimate, from the target-only one, which vouches for the transaction's gas and
- * price, and the nested estimate the route computed itself.
+ * price and the target-alone estimate. `pinned` says whether that estimate pinned the reads, as the page saw it.
  */
-export function nestedShare(base: string, network: string, hash: string, estimate: number): string | undefined {
+export function nestedShare(
+  base: string,
+  network: string,
+  hash: string,
+  pinned: boolean,
+  nested: FrameTreeAnalysis,
+): string | undefined {
   const r = verifyShare(base)
   // Only a target-alone token vouches for a fresh nested figure; a nested one would chain them.
   if (!r || r.nested || r.network !== network || r.hash !== hash.toLowerCase()) return undefined
-  return signShare({ ...r, estimate: Math.max(0, estimate), nested: true })
+  return signShare({ ...r, estimate: Math.max(0, nestedEstimate(r.estimate, pinned, nested)), nested: true })
 }
 
 function sign(body: string): string {

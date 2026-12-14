@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
 
 async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: number): Promise<Response> {
   const body = (await request.json().catch(() => null)) as
-    | { network?: unknown; txHash?: unknown; owned?: unknown; share?: unknown }
+    | { network?: unknown; txHash?: unknown; owned?: unknown; share?: unknown; pinned?: unknown }
     | null
   const network = body?.network
   const txHash = typeof body?.txHash === "string" ? body.txHash.trim() : ""
@@ -113,17 +113,8 @@ async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: n
       skippedOpcodes: analysis.skipped_opcodes,
     }
 
-    // Only with the checked figure: without it the page's estimate depends on the target-alone result, which the
-    // route doesn't see, and the link could show another figure. The page then offers no link for it.
     const share =
-      typeof body?.share === "string" && analysis.checked_alone_gas !== undefined
-        ? nestedShare(
-            body.share,
-            network,
-            txHash,
-            analysis.checked_alone_gas + analysis.signature_verification_gas - (analysis.root_only_gas - analysis.nested_gas),
-          )
-        : undefined
+      typeof body?.share === "string" ? nestedShare(body.share, network, txHash, body.pinned === true, analysis) : undefined
     const response: NestedResponse = { analysis, share }
     return Response.json(response)
   } catch (e) {

@@ -22,10 +22,12 @@ export type NestedSettlementState = ReturnType<typeof useNestedSettlement>
  * already holds an estimate.
  */
 export function useNestedSettlement(
-  { tx, share }: AnalyzeResponse,
+  { tx, share, result }: AnalyzeResponse,
   preselected: string[],
   ran?: { analysis: FrameTreeAnalysis; owned: string[] },
 ) {
+  // The share link's nested figure depends on it, as the page's does (see nestedEstimate).
+  const pinned = result.pin_all_reads === true
   const [initial] = useState(preselected)
   const [owned, setOwned] = useState(ran?.owned ?? preselected)
   const [running, setRunning] = useState(false)
@@ -44,7 +46,7 @@ export function useNestedSettlement(
         const resp = await fetch("/api/analyze/nested", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ network: tx.network, txHash: tx.hash, owned: contracts, share }),
+          body: JSON.stringify({ network: tx.network, txHash: tx.hash, owned: contracts, share, pinned }),
         })
         const body = await resp.json().catch(() => null)
         if (!resp.ok) {
@@ -60,7 +62,7 @@ export function useNestedSettlement(
         setRunning(false)
       }
     },
-    [tx.network, tx.hash, share],
+    [tx.network, tx.hash, share, pinned],
   )
 
   useEffect(() => {

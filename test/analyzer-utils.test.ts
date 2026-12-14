@@ -18,7 +18,7 @@ describe("mostGasInCallees", () => {
 
 describe("gasKillerEstimate", () => {
   const result = { gas_estimate: 300_000, signature_verification_gas: 50_000 } as AnalyzeTraceResult
-  const tree = { root_only_gas: 340_000, nested_gas: 200_000 } as FrameTreeAnalysis
+  const tree = { root_only_gas: 340_000, nested_gas: 200_000, signature_verification_gas: 50_000 } as FrameTreeAnalysis
 
   it("is the target alone without a nested run", () => {
     expect(gasKillerEstimate(result)).toBe(350_000)
@@ -37,5 +37,11 @@ describe("gasKillerEstimate", () => {
     expect(gasKillerEstimate(result, tree)).toBe(210_000)
     // A prestate-form result keeps its own figure even when the checked run priced the trace differently.
     expect(gasKillerEstimate(result, { ...tree, checked_alone_gas: 360_000 })).toBe(210_000)
+  })
+
+  it("never shows nesting costing more than the target alone", () => {
+    // Checked 500,000 less a 20,000 gain is 480,000 + 50,000, past the pinned target alone's 350,000.
+    const small = { ...tree, nested_gas: 320_000, checked_alone_gas: 500_000 }
+    expect(gasKillerEstimate({ ...result, pin_all_reads: true }, small)).toBe(350_000)
   })
 })
