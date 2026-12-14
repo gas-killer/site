@@ -16,12 +16,11 @@ const nextConfig = {
     "/share/**": ["./public/fonts/*", "./public/brand/gk-wordmark-transparent.png"],
   },
   // `curl -fsSL https://gaskiller.xyz/bash | sh` — the gkvm toolchain installer (gk-run,
-  // gk-anvil, the `gk` command, the guest toolchain image). The script lives in
-  // gas-killer/gas-analyzer (install-gk.sh); this is only its short name. 307, so the
-  // destination can move (→ main once the gkvm work lands) without anyone caching it.
+  // gk-anvil, the `gk` command, the guest toolchain image). The script and the binaries it
+  // downloads live in the public gas-killer/gk-releases repo (install-gk.sh); this is only its
+  // short name. 307, so the destination can move without anyone caching it.
   async redirects() {
-    const installer =
-      "https://raw.githubusercontent.com/gas-killer/gas-analyzer/RonTuretzky/gkvm-m6-host/install-gk.sh"
+    const installer = "https://raw.githubusercontent.com/gas-killer/gk-releases/main/install-gk.sh"
     return [
       { source: "/bash", destination: installer, permanent: false },
       { source: "/install.sh", destination: installer, permanent: false },
