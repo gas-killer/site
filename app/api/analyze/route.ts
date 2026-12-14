@@ -266,6 +266,8 @@ async function fromTrace(
       if (failed?.kind === "timeout" || deadline - Date.now() < MIN_TRACE_WORK_MS) throw outcomeError(failed!)
       bytes = await fetchTrace(url, txHash, deadline - Date.now() - MIN_ANALYSIS_MS)
     }
+    // A pinned run that failed late may have left no time to check the reads.
+    if (deadline - Date.now() < MIN_ANALYSIS_MS) throw new AnalyzerError(504, "Analyzing this transaction took too long.")
     const checked = await analyze(bytes, false)
     if (checked.ok) return { result: checked.result, method: "trace", prestateSkipped: fallback.skipped, pinnedError }
     throw checked.kind === "too_large" ? traceTooLarge(`RPC error: ${checked.message}`) : outcomeError(checked)
