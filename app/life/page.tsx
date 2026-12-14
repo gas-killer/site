@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { headers } from "next/headers"
-import { JetBrains_Mono } from "next/font/google"
+import localFont from "next/font/local"
 import { Header } from "@/components/header"
 import { CloseDialogButton, CodeBlock, InfoDialog } from "@/components/life/info-dialog"
 import { LifeDemo, type LifeViewer } from "@/components/life/life-demo"
@@ -9,7 +9,15 @@ import { auth } from "@/lib/auth"
 import { ETHERSCAN, LIFE_ADDRESS, NAIVE_GAS, TX_GAS_CAP } from "@/lib/life/config"
 import "./life.css"
 
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-life-mono" })
+// Self-hosted for the same reason as the fonts in app/layout.tsx.
+const mono = localFont({
+  src: "../../public/fonts/JetBrainsMono-latin-var.woff2",
+  weight: "400 500",
+  variable: "--font-life-mono",
+  display: "swap",
+  fallback: ["ui-monospace", "monospace"],
+  adjustFontFallback: false,
+})
 
 const TITLE = "Turetzky's Game of Life"
 
