@@ -4,12 +4,12 @@ import type { Metadata } from "next"
 import localFont from "next/font/local"
 import { RootProvider } from "fumadocs-ui/provider/next"
 
-// Self-hosted (latin subset from Google Fonts) rather than next/font/google: Turbopack fetches Google's CSS at
-// build time and fails when Google answers with /l/font?kit=…&skey=… URLs, which it sometimes does on Vercel.
-// Only the latin subset is here (English and Western European accents like é, ü, ñ). Letters outside it, such as
-// latin-ext (ł, ő, ş), Greek, Cyrillic and Vietnamese, render in a fallback font. The same holds for app/life/page.tsx.
+// Self-hosted rather than next/font/google: Turbopack fetches Google's CSS at build time and fails when Google
+// answers with /l/font?kit=…&skey=… URLs, which it sometimes does on Vercel. These are the complete upstream files
+// (floriankarsten/space-grotesk, cadsondemak/Chakra-Petch, JetBrains/JetBrainsMono; all OFL-1.1), not Google's
+// latin subsets, so every letter each font has renders in it.
 const spaceGrotesk = localFont({
-  src: "../public/fonts/SpaceGrotesk-latin-var.woff2",
+  src: "../public/fonts/SpaceGrotesk-var.woff2",
   weight: "300 700",
   variable: "--font-sans",
   display: "swap",
@@ -17,17 +17,20 @@ const spaceGrotesk = localFont({
 
 const chakraPetch = localFont({
   src: [
-    { path: "../public/fonts/ChakraPetch-latin-400.woff2", weight: "400", style: "normal" },
-    { path: "../public/fonts/ChakraPetch-latin-400-italic.woff2", weight: "400", style: "italic" },
-    { path: "../public/fonts/ChakraPetch-latin-500.woff2", weight: "500", style: "normal" },
-    { path: "../public/fonts/ChakraPetch-latin-500-italic.woff2", weight: "500", style: "italic" },
-    { path: "../public/fonts/ChakraPetch-latin-600.woff2", weight: "600", style: "normal" },
-    { path: "../public/fonts/ChakraPetch-latin-600-italic.woff2", weight: "600", style: "italic" },
-    { path: "../public/fonts/ChakraPetch-latin-700.woff2", weight: "700", style: "normal" },
-    { path: "../public/fonts/ChakraPetch-latin-700-italic.woff2", weight: "700", style: "italic" },
+    { path: "../public/fonts/ChakraPetch-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../public/fonts/ChakraPetch-Italic.woff2", weight: "400", style: "italic" },
+    { path: "../public/fonts/ChakraPetch-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../public/fonts/ChakraPetch-MediumItalic.woff2", weight: "500", style: "italic" },
+    { path: "../public/fonts/ChakraPetch-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../public/fonts/ChakraPetch-SemiBoldItalic.woff2", weight: "600", style: "italic" },
+    { path: "../public/fonts/ChakraPetch-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../public/fonts/ChakraPetch-BoldItalic.woff2", weight: "700", style: "italic" },
   ],
   variable: "--font-display",
   display: "swap",
+  // Eight files of ~41KB: preloading them all would put ~330KB on every page. Unpreloaded, a browser fetches
+  // only the weights and styles a page actually uses.
+  preload: false,
 })
 
 const magz = localFont({
