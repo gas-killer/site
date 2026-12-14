@@ -6,6 +6,8 @@ import { RootProvider } from "fumadocs-ui/provider/next"
 
 // Self-hosted (latin subset from Google Fonts) rather than next/font/google: Turbopack fetches Google's CSS at
 // build time and fails when Google answers with /l/font?kit=…&skey=… URLs, which it sometimes does on Vercel.
+// Only the latin subset is here (English and Western European accents like é, ü, ñ). Letters outside it, such as
+// latin-ext (ł, ő, ş), Greek, Cyrillic and Vietnamese, render in a fallback font. The same holds for app/life/page.tsx.
 const spaceGrotesk = localFont({
   src: "../public/fonts/SpaceGrotesk-latin-var.woff2",
   weight: "300 700",
