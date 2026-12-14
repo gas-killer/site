@@ -20,6 +20,12 @@ describe("example analyses", () => {
     expect(nested?.owned.join(",")).toBe(frontmatter(slug, "owned"))
   })
 
+  // A hypothetical figure is one measured with every read pinned, and the example has to show the same run.
+  it.each(Object.keys(EXAMPLE_ANALYSES))("%s pins every read exactly when its page is hypothetical", async (slug) => {
+    const { response } = await EXAMPLE_ANALYSES[slug]()
+    expect(response.result.pin_all_reads ?? false).toBe(frontmatter(slug, "hypothetical") === "true")
+  })
+
   it("prices the saving as the protocol page reports it", async () => {
     const { response, nested } = await EXAMPLE_ANALYSES["privacy-pools"]()
     expect(response.tx.gasUsed - gasKillerEstimate(response.result, nested?.analysis)).toBe(268_015)

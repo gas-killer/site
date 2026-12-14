@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
-import { ArrowRight, ExternalLink } from "lucide-react"
+import { ArrowRight, ExternalLink, Info } from "lucide-react"
 import { listedProtocols as protocols } from "@/lib/protocols"
 import { Header } from "@/components/header"
 import { ProtocolBackLink, ProtocolsLink } from "@/components/protocol-back-link"
@@ -22,7 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = find((await params).slug)
   if (!p) return { title: "Gas Killer" }
-  const title = `${p.saving}% less gas for ${p.name}`
+  const title = `${p.saving}% less gas for ${p.name}${p.hypothetical ? " (hypothetical)" : ""}`
   return {
     title: `${title} | Gas Killer`,
     description: p.description,
@@ -53,7 +53,8 @@ export default async function ProtocolPage({ params }: Props) {
   const network = NETWORKS.find((n) => n.id === p.network)
   const withGk = p.gasUsed - p.saved
   const percent = savedPercent(p.gasUsed, withGk)
-  const analyzerHref = `/analyzer?network=${p.network}&tx=${p.tx}${p.owned ? `&owned=${p.owned}` : ""}`
+  const analyzerHref =
+    `/analyzer?network=${p.network}&tx=${p.tx}${p.owned ? `&owned=${p.owned}` : ""}` + (p.hypothetical ? "&pinAllReads=1" : "")
 
   return (
     <div className="flex min-h-screen flex-col bg-black text-zinc-200">
@@ -65,10 +66,21 @@ export default async function ProtocolPage({ params }: Props) {
             <ProtocolBackLink slug={slugOf(p.info.path)} />
           </Suspense>
 
-          <div>
+          <div className="space-y-6">
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white">
               {p.saving}% less gas for {p.name}.
             </h1>
+            {p.hypothetical && (
+              <div className="flex gap-3 rounded-lg border border-amber-400/30 bg-amber-950/30 p-4 text-sm leading-relaxed text-amber-100/90">
+                <Info className="mt-0.5 size-4 shrink-0 text-amber-300" aria-hidden />
+                <p>
+                  <span className="font-semibold text-amber-100">Hypothetical saving.</span> These figures assume the
+                  prices, balances and other state {p.name} reads from other contracts don&apos;t change between the
+                  transaction and its settlement. Gas Killer checks those reads at settlement today, which costs about
+                  as much as it saves here, so the figures show what it could save rather than what it saves now.
+                </p>
+              </div>
+            )}
           </div>
 
           <Card className="border-white/10 bg-zinc-950 text-zinc-200 overflow-hidden">

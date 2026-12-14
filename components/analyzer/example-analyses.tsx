@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import type { ExampleAnalysis, ExampleSummary } from "@/lib/analyzer-examples"
+import { HypotheticalTag } from "@/components/hypothetical-tag"
 import { AnalysisResults } from "./analysis-results"
 
 export function ExamplePicker({
@@ -46,6 +47,7 @@ export function ExamplePicker({
                   <p className="truncate text-sm text-zinc-400" title={example.fn}>
                     {example.fn}
                   </p>
+                  {example.hypothetical && <HypotheticalTag className="mt-1" />}
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="text-2xl font-display font-bold text-emerald-300">{Math.round(example.percent)}%</p>

@@ -68,6 +68,7 @@ export function AnalysisResults({
           <TransactionSummary response={response} />
         </CardHeader>
         <CardContent className="space-y-8">
+          {result.pin_all_reads && <HypotheticalNotice checkedReads={result.checked_reads?.length ?? 0} />}
           {saved > 0 ? (
             <div className="space-y-2 pt-4">
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -205,6 +206,22 @@ export function AnalysisResults({
       {saved > 0 && <IntegrateCallToAction />}
 
       <DeveloperDetails response={response} nestedAnalysis={nestedAnalysis} />
+    </div>
+  )
+}
+
+/** A run that pinned every read (pinAllReads): what Gas Killer could save, not what it settles for today. */
+export function HypotheticalNotice({ checkedReads = 0 }: { checkedReads?: number }) {
+  return (
+    <div className="mt-4 flex gap-3 rounded-lg border border-amber-400/30 bg-amber-950/30 p-4 text-sm leading-relaxed text-amber-100/90">
+      <Info className="mt-0.5 size-4 shrink-0 text-amber-300" aria-hidden />
+      <p>
+        <span className="font-semibold text-amber-100">Hypothetical saving.</span> This figure assumes the prices,
+        balances and other state the transaction reads from other contracts don&apos;t change before it settles.
+        Gas Killer checks those reads at settlement today, so it can&apos;t settle this transaction at this cost yet.
+        {checkedReads > 0 &&
+          ` ${checkedReads} ${checkedReads === 1 ? "read" : "reads"} couldn't be pinned and ${checkedReads === 1 ? "is" : "are"} still checked in the figure.`}
+      </p>
     </div>
   )
 }

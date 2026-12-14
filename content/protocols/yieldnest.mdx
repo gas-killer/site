@@ -3,26 +3,24 @@ network: "ethereum"
 title: "Gas Killer × YieldNest"
 name: "YieldNest"
 area: "Rebasing"
-saving: 79
+saving: 47
 fn: "ynETH MAX processAccounting"
 tx: "0xcaf7bb74b11de8ad34c96b73f2dd88ac6e2408cc5deb2b11f4dcba16145c6710"
 gasUsed: 714878
-saved: 566549
-description: "Gas Killer could cut the gas cost of ynETH MAX's processAccounting by about 76–79%: roughly 565,000 of the 715,000–745,000 gas each update spends today."
-listed: false
+saved: 334808
+description: "Gas Killer could cut the gas cost of ynETH MAX's processAccounting by about 45–47%: roughly 333,000 of the 715,000–745,000 gas each update spends today."
+hypothetical: true
 ---
-Gas Killer could cut the gas cost of ynETH MAX's `processAccounting` by about **76–79%**: roughly 565,000 of the 715,000–745,000 gas each update spends today. We measured this on real Ethereum mainnet transactions to the ynETH MAX vault. The saving comes from pricing the vault's strategy positions, and it needs no change to what the accounting update writes.
+Gas Killer could cut the gas cost of ynETH MAX's `processAccounting` by about **45–47%**: roughly 333,000 of the 715,000–745,000 gas each update spends today. We measured this on real Ethereum mainnet transactions to the ynETH MAX vault. The saving comes from pricing the vault's strategy positions, and it needs no change to what the accounting update writes.
 
 ## What we measured
 
-All five `processAccounting` transactions we measured save over 75%, and the saving is almost the same every time.
+All five `processAccounting` transactions we measured save over 44%, and the saving is almost the same every time.
 
 | Transaction | Function | Gas today | Gas saved | Saving |
 | --- | --- | --: | --: | --: |
-| [0xcaf7bb74…](https://etherscan.io/tx/0xcaf7bb74b11de8ad34c96b73f2dd88ac6e2408cc5deb2b11f4dcba16145c6710) | `processAccounting` | 714,878 | 566,549 | **79.3%** |
-| [0x3015ff44…](https://etherscan.io/tx/0x3015ff44b641b43591ec9fdf53807edf6fa30a66adadace8a94ee91d3cac6f7a) | `processAccounting` | 744,977 | 565,635 | **75.9%** |
-| [0x1c576c22…](https://etherscan.io/tx/0x1c576c2297e3e44c5ce45da54e05e6dc152ba6a436bd6dc71a4bb3b4fac5391d) | `processAccounting` | 744,675 | 565,333 | **75.9%** |
-| [0xe29d8160…](https://etherscan.io/tx/0xe29d81603083f244d9b0f12dd4c494993ee85472f8a5481b5affbd2b013408ac) | `processAccounting` | 744,448 | 565,106 | **75.9%** |
-| [0xc6995839…](https://etherscan.io/tx/0xc69958393747a9481d4bde0087b6c48646c376644f99bf336bd25714464500e5) | `processAccounting` | 744,047 | 564,705 | **75.9%** |
-
-We also measured four ynRWAx `requestWithdrawal` transactions. They save about 7%, because most of their gas goes to deploying a new withdrawal-request contract, which has to happen on-chain.
+| [0xcaf7bb74…](https://etherscan.io/tx/0xcaf7bb74b11de8ad34c96b73f2dd88ac6e2408cc5deb2b11f4dcba16145c6710) | `processAccounting` | 714,878 | 334,808 | **46.8%** |
+| [0x3015ff44…](https://etherscan.io/tx/0x3015ff44b641b43591ec9fdf53807edf6fa30a66adadace8a94ee91d3cac6f7a) | `processAccounting` | 744,977 | 333,894 | **44.8%** |
+| [0x1c576c22…](https://etherscan.io/tx/0x1c576c2297e3e44c5ce45da54e05e6dc152ba6a436bd6dc71a4bb3b4fac5391d) | `processAccounting` | 744,675 | 333,592 | **44.8%** |
+| [0xe29d8160…](https://etherscan.io/tx/0xe29d81603083f244d9b0f12dd4c494993ee85472f8a5481b5affbd2b013408ac) | `processAccounting` | 744,448 | 333,365 | **44.8%** |
+| [0xc6995839…](https://etherscan.io/tx/0xc69958393747a9481d4bde0087b6c48646c376644f99bf336bd25714464500e5) | `processAccounting` | 744,047 | 332,964 | **44.8%** |

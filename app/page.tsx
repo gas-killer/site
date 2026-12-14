@@ -3,6 +3,7 @@ import { ArchitectureDiagram } from "@/components/architecture-diagram"
 import Image from "next/image"
 import Link from "next/link"
 import { listedProtocols as protocols } from "@/lib/protocols"
+import { HypotheticalTag } from "@/components/hypothetical-tag"
 
 // A glider on a small grid, echoing the /life board.
 function LifeGlyph() {
@@ -304,13 +305,17 @@ export default function Home() {
           <section id="protocols" className="relative w-full py-20 md:py-28 border-t border-white/10">
             <div className="pointer-events-none absolute inset-0 grid-dots opacity-30" />
             <div className="relative container px-4 md:px-8 max-w-6xl">
-              <p className="mb-8"><span className="eyebrow-chip">Proven savings</span></p>
+              <p className="mb-8"><span className="eyebrow-chip">Savings</span></p>
               <h2 className="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-white max-w-4xl text-balance">
                 Where Gas Killer cuts gas.
               </h2>
-              <p className="text-zinc-400 text-lg leading-relaxed max-w-2xl mb-12 text-pretty">
+              <p className="text-zinc-400 text-lg leading-relaxed max-w-2xl mb-4 text-pretty">
                 Estimated gas savings from running each protocol's most expensive functions through Gas Killer.
                 They cover privacy, bridging, lending, derivatives and real-world assets.
+              </p>
+              <p className="text-zinc-500 text-sm leading-relaxed max-w-2xl mb-12 text-pretty">
+                Figures tagged hypothetical assume the prices and balances a transaction reads from other contracts
+                don&apos;t change before it settles. Gas Killer checks those reads today, so they show what it could save.
               </p>
 
               <ul className="grid gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
@@ -323,6 +328,7 @@ export default function Home() {
                         <p className="text-white font-semibold mb-4">{p.name}</p>
                         <div className="text-5xl font-display font-bold text-emerald-300 mb-2">{p.saving}%</div>
                         <p className="text-zinc-500 text-xs uppercase tracking-widest">{p.area}</p>
+                        {p.hypothetical && <HypotheticalTag className="mt-3" />}
                         <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm text-zinc-300 group-hover:text-white transition-colors">
                           See the breakdown <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
                         </span>
