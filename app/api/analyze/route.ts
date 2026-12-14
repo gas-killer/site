@@ -49,8 +49,8 @@ async function analyze(request: NextRequest, run: AnalyzerRun, deadline: number)
   const body = (await request.json().catch(() => null)) as { network?: unknown; txHash?: unknown; pinAllReads?: unknown } | null
   const network = body?.network
   const txHash = typeof body?.txHash === "string" ? body.txHash.trim() : ""
-  // Pins every external read by its code: a hypothetical figure, assuming what the transaction reads from other
-  // contracts doesn't change before it settles. Only the full trace with its callees replayed supports it.
+  // Experimental mode: pins every external read by its code, which Gas Killer doesn't settle with yet. Only the
+  // full trace with its callees replayed supports it.
   const pinAllReads = body?.pinAllReads === true
   run.network = typeof network === "string" ? network : null
   run.txHash = txHash || null
@@ -69,7 +69,7 @@ async function analyze(request: NextRequest, run: AnalyzerRun, deadline: number)
     run.gasUsed = info.gasUsed
     const prestateDiff = typeof prestate === "string" ? null : prestate.diff
     const prestatePath: ReturnType<typeof fromPrestate> = pinAllReads
-      ? Promise.resolve({ skipped: "pinning every read needs the full trace" })
+      ? Promise.resolve({ skipped: "experimental mode needs the full trace" })
       : fromPrestate(prestate, info)
     const [analysis, price] = await Promise.all([
       prestatePath.then(
@@ -99,7 +99,7 @@ async function analyze(request: NextRequest, run: AnalyzerRun, deadline: number)
 
     const response: AnalyzeResponse = {
       ...analysis,
-      // A hypothetical figure gets no share link, since the shared page would show it as a real saving.
+      // An experimental figure gets no share link, since the shared page would show it as a settled saving.
       share: pinAllReads
         ? ""
         : signShare({
@@ -120,7 +120,7 @@ async function analyze(request: NextRequest, run: AnalyzerRun, deadline: number)
         effectiveGasPrice: info.effectiveGasPrice.toString(),
       },
       usdPrice: price,
-      // None to offer when pinning every read: the nested estimate doesn't pin them.
+      // None to offer in experimental mode: the nested estimate doesn't pin reads.
       callees: pinAllReads ? [] : typeof prestate === "string" ? null : info.to ? calleesFromCallFrame(prestate.frame, info.to) : [],
     }
     return Response.json(response)
@@ -190,7 +190,7 @@ async function fromTrace(
       info.to ? fetchPrestate(url, txHash).catch(() => null) : null,
     ])
     if (pinAllReads && !prestate) {
-      throw new AnalyzerError(502, "Pinning every read replays the contracts this transaction calls, and their state couldn't be fetched. Try again.")
+      throw new AnalyzerError(502, "Experimental mode replays the contracts this transaction calls, and their state couldn't be fetched. Try again.")
     }
     const fetched = Date.now()
     const size = trace.byteLength

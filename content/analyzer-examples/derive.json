@@ -18,7 +18,7 @@
       "checked_reads": []
     },
     "method": "trace",
-    "prestateSkipped": "pinning every read needs the full trace",
+    "prestateSkipped": "experimental mode needs the full trace",
     "tx": {
       "hash": "0xf83f74064b25f3a5b0533d1f1e02a891eca4c91b5d4363b5e4dffed26eb22ebb",
       "network": "ethereum",

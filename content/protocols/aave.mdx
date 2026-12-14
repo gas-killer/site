@@ -8,10 +8,10 @@ fn: "V3 borrow"
 tx: "0xd7786c4e470f23e884bdfbfc14026eb157429bb0314f2eabe56d37f8a681f245"
 gasUsed: 636268
 saved: 81419
-description: "With the price reads in its health-factor check pinned, Gas Killer could cut the gas cost of an Aave V3 borrow by about 13% on borrowers with many assets. Typical borrows wouldn't save."
-hypothetical: true
+description: "Gas Killer could cut the gas cost of an Aave V3 borrow by about 13% on borrowers with many assets. Typical borrows wouldn't save."
+experimental: true
 ---
-With the price reads in its health-factor check pinned, Gas Killer could cut the gas cost of an Aave V3 `borrow` by about **13%**, or 81,000 gas, on borrowers with many assets. A typical borrow wouldn't save: settled through Gas Killer it would cost about a fifth more. We measured this on real Ethereum mainnet borrows from October 2026.
+Gas Killer could cut the gas cost of an Aave V3 `borrow` by about **13%**, or 81,000 gas, on borrowers with many assets. A typical borrow wouldn't save: settled through Gas Killer it would cost about a fifth more. We measured this on real Ethereum mainnet borrows from October 2026. The saving comes from the price reads in the health-factor check.
 
 ## What we measured
 

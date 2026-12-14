@@ -18,8 +18,8 @@ export interface AnalyzeTraceResult {
   // Why that replay failed and the estimate fell back, when it did.
   replay_error: string | null
   signature_verification_gas: number
-  // The run pinned every external read by its code (pinAllReads), so the figure is hypothetical: it assumes
-  // what those reads return doesn't change before settlement. Absent on examples captured before 0.10.0.
+  // The run pinned every external read by its code (pinAllReads, the analyzer's experimental mode), which Gas
+  // Killer doesn't settle with yet. Absent on examples captured before 0.10.0.
   pin_all_reads?: boolean
   // Reads still checked at settlement, which the pin couldn't cover; empty when every read is pinned.
   checked_reads?: string[]
@@ -124,7 +124,7 @@ export function analyzeTrace(
   // The prestateTracer diff: without it every storage write is priced as one to an empty slot.
   prestateDiff: string | null,
   replay: Replay | null,
-  // Pin every external read by its code, for a hypothetical figure; needs `replay`.
+  // Pin every external read by its code (experimental mode); needs `replay`.
   pinAllReads: boolean,
   timeoutMs: number,
 ): Promise<AnalysisOutcome> {

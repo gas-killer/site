@@ -34,10 +34,10 @@ export const protocols = defineCollections({
     // False takes the protocol off the site (its homepage card, its page and its analyzer example) while its
     // figure doesn't hold up under the current analyzer. The page stays here for when it's measured again.
     listed: z.boolean().default(true),
-    // True when the figure pins every read the transaction makes of other contracts (the analyzer's pinAllReads):
-    // what Gas Killer could save if those reads didn't change before settlement, not what it settles for today.
-    // The site tags it as hypothetical, and the analyzer runs it the same way.
-    hypothetical: z.boolean().default(false),
+    // True when the figure comes from the analyzer's experimental mode (pinAllReads), which Gas Killer doesn't
+    // settle with yet. The protocol page and the analyzer's results say so, and the page's analyzer link runs it
+    // the same way.
+    experimental: z.boolean().default(false),
   }),
 })
 

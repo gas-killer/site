@@ -22,7 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = find((await params).slug)
   if (!p) return { title: "Gas Killer" }
-  const title = `${p.saving}% less gas for ${p.name}${p.hypothetical ? " (hypothetical)" : ""}`
+  const title = `${p.saving}% less gas for ${p.name}`
   return {
     title: `${title} | Gas Killer`,
     description: p.description,
@@ -54,7 +54,7 @@ export default async function ProtocolPage({ params }: Props) {
   const withGk = p.gasUsed - p.saved
   const percent = savedPercent(p.gasUsed, withGk)
   const analyzerHref =
-    `/analyzer?network=${p.network}&tx=${p.tx}${p.owned ? `&owned=${p.owned}` : ""}` + (p.hypothetical ? "&pinAllReads=1" : "")
+    `/analyzer?network=${p.network}&tx=${p.tx}${p.owned ? `&owned=${p.owned}` : ""}` + (p.experimental ? "&pinAllReads=1" : "")
 
   return (
     <div className="flex min-h-screen flex-col bg-black text-zinc-200">
@@ -70,14 +70,12 @@ export default async function ProtocolPage({ params }: Props) {
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white">
               {p.saving}% less gas for {p.name}.
             </h1>
-            {p.hypothetical && (
+            {p.experimental && (
               <div className="flex gap-3 rounded-lg border border-amber-400/30 bg-amber-950/30 p-4 text-sm leading-relaxed text-amber-100/90">
                 <Info className="mt-0.5 size-4 shrink-0 text-amber-300" aria-hidden />
                 <p>
-                  <span className="font-semibold text-amber-100">Hypothetical saving.</span> These figures assume the
-                  prices, balances and other state {p.name} reads from other contracts don&apos;t change between the
-                  transaction and its settlement. Gas Killer checks those reads at settlement today, which costs about
-                  as much as it saves here, so the figures show what it could save rather than what it saves now.
+                  <span className="font-semibold text-amber-100">Experimental.</span> These savings are achievable
+                  in an experimental Gas Killer setup that isn&apos;t generally available yet.
                 </p>
               </div>
             )}

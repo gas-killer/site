@@ -18,8 +18,6 @@ export interface ExampleSummary {
   fn: string
   description: string
   percent: number
-  // Measured with every read pinned (`hypothetical` in source.config.ts).
-  hypothetical: boolean
 }
 
 // Each loads as its own chunk, so the analyzer page only fetches the one a visitor opens. Only listed protocols

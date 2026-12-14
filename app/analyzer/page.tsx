@@ -24,7 +24,7 @@ export default async function AnalyzerRoute({ searchParams }: Props) {
   const { network, tx, owned, pinAllReads } = await searchParams
   // A link to one transaction (the homepage's protocol cards): its network and hash fill the form and run once.
   // `owned` (comma-separated) preselects contracts the transaction calls, so the nested estimate runs too.
-  // `pinAllReads=1` runs it pinning every read, as the protocols with a hypothetical figure link to it.
+  // `pinAllReads=1` runs it in experimental mode, as the protocols with an experimental figure link to it.
   const ownedList = (owned ?? "").split(",").map((a) => a.trim().toLowerCase()).filter((a) => ADDRESS.test(a)).slice(0, 8)
   const linked =
     tx && TX_HASH.test(tx) && NETWORKS.some((n) => n.id === network)
@@ -64,7 +64,6 @@ async function exampleSummaries(): Promise<ExampleSummary[]> {
         fn: p.fn,
         description: p.description ?? "",
         percent,
-        hypothetical: p.hypothetical,
       }
     }),
   )

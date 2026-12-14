@@ -115,7 +115,7 @@ export function AnalyzerPage({
         dispatch({ type: "RUN_ERROR", error: { message: errorMessage(body, resp), code: body?.code } })
         return
       }
-      // The nested estimate doesn't pin reads, so a hypothetical run leaves the contracts out.
+      // The nested estimate doesn't pin reads, so an experimental run leaves the contracts out.
       dispatch({ type: "RUN_SUCCESS", response: body, owned: body.result?.pin_all_reads ? [] : submittedOwned })
     } catch (e) {
       dispatch({ type: "RUN_ERROR", error: { message: e instanceof Error ? e.message : String(e) } })
@@ -279,12 +279,11 @@ export function AnalyzerPage({
                     <div className="space-y-2">
                       <label className="flex w-fit items-center gap-3 text-sm text-zinc-300">
                         <Switch checked={pinAllReads} onCheckedChange={setPinAllReads} disabled={formDisabled} />
-                        Pin every read (hypothetical)
+                        Experimental mode
                       </label>
                       <p className="max-w-2xl text-sm leading-relaxed text-zinc-500">
-                        Assumes the prices, balances and other state this transaction reads from other contracts
-                        don&apos;t change before it settles. Gas Killer checks those reads today, so the figure is
-                        what it could save, not what it saves now. Nested settlement doesn&apos;t apply.
+                        Estimates the saving in an experimental Gas Killer setup that isn&apos;t generally available
+                        yet. Nested settlement doesn&apos;t apply.
                       </p>
                     </div>
                   </CollapsibleContent>
