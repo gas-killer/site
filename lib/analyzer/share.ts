@@ -54,12 +54,15 @@ export function verifyShare(token: string): SharedResult | null {
   }
 }
 
-/** The share link for the nested estimate, from the target-only one and what nesting gains over it. */
-export function nestedShare(base: string, network: string, hash: string, gain: number): string | undefined {
+/**
+ * The share link for the nested estimate, from the target-only one, which vouches for the transaction's gas and
+ * price, and the nested estimate the route computed itself.
+ */
+export function nestedShare(base: string, network: string, hash: string, estimate: number): string | undefined {
   const r = verifyShare(base)
-  // A nested token as the base would subtract the gain again on every round.
+  // Only a target-alone token vouches for a fresh nested figure; a nested one would chain them.
   if (!r || r.nested || r.network !== network || r.hash !== hash.toLowerCase()) return undefined
-  return signShare({ ...r, estimate: Math.max(0, r.estimate - gain), nested: true })
+  return signShare({ ...r, estimate: Math.max(0, estimate), nested: true })
 }
 
 function sign(body: string): string {

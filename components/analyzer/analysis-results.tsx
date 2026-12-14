@@ -56,8 +56,11 @@ export function AnalysisResults({
   const scale = Math.max(original, estimate)
   const calleesDominate = mostGasInCallees(result.native_call_gas, original)
   const glamsterdam = ranUnderGlamsterdam(network, tx.blockNumber)
+  // The full trace ran without pinning reads: the route's fallback when pinning couldn't run, so the figure can be
+  // well below what another run of the same transaction shows. The prestate form has its own note.
+  const conservative = response.method === "trace" && !result.pin_all_reads
   const hasNotes =
-    (!nestedAnalysis && (response.method === "prestate" || result.is_heuristic || result.reentered)) ||
+    (!nestedAnalysis && (response.method === "prestate" || result.is_heuristic || result.reentered || conservative)) ||
     glamsterdam ||
     notInTrace.length > 0
 
@@ -158,6 +161,12 @@ export function AnalysisResults({
                   <Info className="mt-0.5 size-4 shrink-0 text-zinc-500" aria-hidden />
                   Estimated from the storage this transaction changed rather than a full replay, so repeated
                   writes to the same slot count once.
+                </li>
+              )}
+              {!nestedAnalysis && conservative && (
+                <li className="flex gap-2">
+                  <Info className="mt-0.5 size-4 shrink-0 text-zinc-500" aria-hidden />
+                  A full replay couldn&apos;t run on this transaction, so this estimate is conservative.
                 </li>
               )}
               {!nestedAnalysis && result.is_heuristic && (

@@ -30,8 +30,8 @@ describe("share links", () => {
     expect(verifyShare(signShare({ ...result, network: "goerli" }))).toBeNull()
   })
 
-  it("lowers the estimate by nesting's gain", () => {
-    const nested = nestedShare(signShare(result), "ethereum", result.hash.toUpperCase().replace("0X", "0x"), 100_000)
+  it("carries the nested estimate over on the target-alone token's figures", () => {
+    const nested = nestedShare(signShare(result), "ethereum", result.hash.toUpperCase().replace("0X", "0x"), 612_345)
     expect(verifyShare(nested!)).toEqual({ ...result, estimate: 612_345, nested: true })
   })
 

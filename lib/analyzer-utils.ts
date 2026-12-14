@@ -17,11 +17,19 @@ export function mostGasInCallees(nativeCallGas: number, gasUsed: number): boolea
  * Gas the transaction would cost settled through Gas Killer. The analyzer's estimate covers the state updates;
  * settling also verifies the operators' signature. The nested run always prices the struct-log trace, while
  * `result` may come from the prestate net form, so only nesting's gain over the target alone carries over, not
- * its absolute figure.
+ * its absolute figure. That gain checks every read, so it applies to the target alone with reads checked
+ * (`checked_alone_gas`), not to a `result` that pinned them.
  */
 export function gasKillerEstimate(result: AnalyzeTraceResult, nested?: FrameTreeAnalysis): number {
-  const nestedGain = nested ? nested.root_only_gas - nested.nested_gas : 0
-  return result.gas_estimate + result.signature_verification_gas - nestedGain
+  if (!nested) return result.gas_estimate + result.signature_verification_gas
+  return nestedAloneGas(result, nested) + result.signature_verification_gas - (nested.root_only_gas - nested.nested_gas)
+}
+
+// The target-alone figure nesting's gain applies to. Without the checked run, a pinned result falls back to the
+// frame tree's own, which is priced the same way as its nested figure.
+function nestedAloneGas(result: AnalyzeTraceResult, nested: FrameTreeAnalysis): number {
+  if (nested.checked_alone_gas !== undefined) return nested.checked_alone_gas
+  return result.pin_all_reads ? nested.root_only_gas : result.gas_estimate
 }
 
 /** Percent of `gasUsed` that settling for `estimate` saves; negative when it costs more. */
