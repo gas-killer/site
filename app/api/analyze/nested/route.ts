@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
 
 async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: number): Promise<Response> {
   const body = (await request.json().catch(() => null)) as
-    | { network?: unknown; txHash?: unknown; owned?: unknown; share?: unknown; pinned?: unknown }
+    | { network?: unknown; txHash?: unknown; owned?: unknown; share?: unknown }
     | null
   const network = body?.network
   const txHash = typeof body?.txHash === "string" ? body.txHash.trim() : ""
@@ -114,7 +114,7 @@ async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: n
     }
 
     const share =
-      typeof body?.share === "string" ? nestedShare(body.share, network, txHash, body.pinned === true, analysis) : undefined
+      typeof body?.share === "string" ? nestedShare(body.share, network, txHash, analysis) : undefined
     const response: NestedResponse = { analysis, share }
     return Response.json(response)
   } catch (e) {
