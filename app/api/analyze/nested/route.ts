@@ -78,10 +78,17 @@ async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: n
       const replay = prestate
         ? { prestate, gasPrice: info.effectiveGasPrice, timestamp: info.blockTimestamp, chainId: info.chainId }
         : null
-      // The target alone with every read checked, which nesting's gain applies to (see gasKillerEstimate). The
-      // worker hands the trace back for the frame tree, so it's downloaded once.
+      const outcome = await analyzeFrameTree(trace, root, owned, info.from, info.blockNumber, info.value, diff, replay, deadline - Date.now())
+      if (outcome.ok && outcome.result.replay_error) {
+        console.log(`nested analyzer replay failed: network=${network} tx=${txHash} error=${outcome.result.replay_error.slice(0, 300)}`)
+      }
+      if (!outcome.ok) throw outcomeError(outcome)
+      // Then, on the trace the worker hands back, the target alone with every read checked, which nesting's gain
+      // applies to (see gasKillerEstimate). It's optional: without it, or without the time for it, the estimate
+      // falls back to the frame tree's own target-alone figure.
+      if (!outcome.bytes || deadline - Date.now() < MIN_ANALYSIS_MS) return outcome.result
       const alone = await analyzeTrace(
-        trace,
+        outcome.bytes,
         DEFAULT_ESTIMATOR_ADDRESS,
         info.from,
         info.blockNumber,
@@ -92,14 +99,7 @@ async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: n
         false,
         deadline - Date.now(),
       )
-      if (!alone.bytes) throw outcomeError(alone.ok ? { kind: "crashed", message: "the trace wasn't handed back" } : alone)
-      const outcome = await analyzeFrameTree(alone.bytes, root, owned, info.from, info.blockNumber, info.value, diff, replay, deadline - Date.now())
-      if (outcome.ok && outcome.result.replay_error) {
-        console.log(`nested analyzer replay failed: network=${network} tx=${txHash} error=${outcome.result.replay_error.slice(0, 300)}`)
-      }
-      if (!outcome.ok) throw outcomeError(outcome)
-      // Without it the estimate falls back to the frame tree's own target-alone figure.
-      return { ...outcome.result, checked_alone_gas: alone.ok ? alone.result.gas_estimate : undefined }
+      return alone.ok ? { ...outcome.result, checked_alone_gas: alone.result.gas_estimate } : outcome.result
     })
     run.method = "trace"
     run.estimate = analysis.nested_gas + analysis.signature_verification_gas
@@ -113,11 +113,17 @@ async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: n
       skippedOpcodes: analysis.skipped_opcodes,
     }
 
-    const nestedEstimate =
-      (analysis.checked_alone_gas ?? analysis.root_only_gas) +
-      analysis.signature_verification_gas -
-      (analysis.root_only_gas - analysis.nested_gas)
-    const share = typeof body?.share === "string" ? nestedShare(body.share, network, txHash, nestedEstimate) : undefined
+    // Only with the checked figure: without it the page's estimate depends on the target-alone result, which the
+    // route doesn't see, and the link could show another figure. The page then offers no link for it.
+    const share =
+      typeof body?.share === "string" && analysis.checked_alone_gas !== undefined
+        ? nestedShare(
+            body.share,
+            network,
+            txHash,
+            analysis.checked_alone_gas + analysis.signature_verification_gas - (analysis.root_only_gas - analysis.nested_gas),
+          )
+        : undefined
     const response: NestedResponse = { analysis, share }
     return Response.json(response)
   } catch (e) {

@@ -33,7 +33,9 @@ describe("gasKillerEstimate", () => {
     expect(gasKillerEstimate({ ...result, pin_all_reads: true }, tree)).toBe(250_000)
   })
 
-  it("applies the gain to an unpinned result as before", () => {
+  it("applies the gain to an unpinned result's own figure, as before", () => {
     expect(gasKillerEstimate(result, tree)).toBe(210_000)
+    // A prestate-form result keeps its own figure even when the checked run priced the trace differently.
+    expect(gasKillerEstimate(result, { ...tree, checked_alone_gas: 360_000 })).toBe(210_000)
   })
 })
