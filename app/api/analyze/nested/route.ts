@@ -6,6 +6,7 @@ import { nestedShare } from "@/lib/analyzer/share"
 import { type AnalyzerRun, failRun, recordRun, startRun } from "@/lib/analyzer/usage"
 import {
   AnalyzerError,
+  DEFAULT_ESTIMATOR_ADDRESS,
   fetchPrestate,
   fetchPrestateDiff,
   fetchTrace,
@@ -14,7 +15,7 @@ import {
   rpcUrlFor,
   traceTooLarge,
 } from "@/lib/analyzer/trace"
-import { analyzeFrameTree, type NestedResponse } from "@/lib/wasm/analyzer"
+import { analyzeFrameTree, analyzeTrace, type FrameTreeAnalysis, type NestedResponse } from "@/lib/wasm/analyzer"
 
 export const maxDuration = 60
 
@@ -72,32 +73,39 @@ async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: n
 
     const turnWait = Math.min(MAX_TURN_WAIT_MS, deadline - Date.now() - MIN_TRACE_WORK_MS)
     if (turnWait < 0) throw new AnalyzerError(504, "Analyzing this transaction took too long.")
-    const analysis = await oneAtATime(turnWait, async () => {
+    const analysis = await oneAtATime(turnWait, async (): Promise<FrameTreeAnalysis> => {
       const trace = await fetchTrace(url, txHash, deadline - Date.now() - MIN_ANALYSIS_MS)
-      const outcome = await analyzeFrameTree(
-        trace,
-        root,
-        owned,
-        info.from,
-        info.blockNumber,
-        info.value,
-        diff,
-        prestate ? { prestate, gasPrice: info.effectiveGasPrice, timestamp: info.blockTimestamp, chainId: info.chainId } : null,
-        deadline - Date.now(),
-      )
+      const replay = prestate
+        ? { prestate, gasPrice: info.effectiveGasPrice, timestamp: info.blockTimestamp, chainId: info.chainId }
+        : null
+      const outcome = await analyzeFrameTree(trace, root, owned, info.from, info.blockNumber, info.value, diff, replay, deadline - Date.now())
       if (outcome.ok && outcome.result.replay_error) {
         console.log(`nested analyzer replay failed: network=${network} tx=${txHash} error=${outcome.result.replay_error.slice(0, 300)}`)
       }
-      if (outcome.ok) return outcome.result
-      if (outcome.kind === "too_large") throw traceTooLarge(`RPC error: ${outcome.message}`)
-      if (outcome.kind === "crashed") console.error("nested analyzer worker crashed", outcome.message)
-      const message = outcome.kind === "crashed" ? "Analysis failed unexpectedly" : outcome.message
-      throw new AnalyzerError(OUTCOME_STATUS[outcome.kind], message)
+      if (!outcome.ok) throw outcomeError(outcome)
+      // Then, on the trace the worker hands back, the target alone with every read checked, which nesting's gain
+      // applies to (see gasKillerEstimate). It's optional: without it, or without the time for it, the estimate
+      // falls back to the frame tree's own target-alone figure.
+      if (!outcome.bytes || deadline - Date.now() < MIN_ANALYSIS_MS) return outcome.result
+      const alone = await analyzeTrace(
+        outcome.bytes,
+        DEFAULT_ESTIMATOR_ADDRESS,
+        info.from,
+        info.blockNumber,
+        root,
+        info.value,
+        diff,
+        replay,
+        false,
+        deadline - Date.now(),
+      )
+      return alone.ok ? { ...outcome.result, checked_alone_gas: alone.result.gas_estimate } : outcome.result
     })
     run.method = "trace"
     run.estimate = analysis.nested_gas + analysis.signature_verification_gas
     run.details = {
       rootOnlyEstimate: analysis.root_only_gas + analysis.signature_verification_gas,
+      checkedAloneEstimate: analysis.checked_alone_gas === undefined ? null : analysis.checked_alone_gas + analysis.signature_verification_gas,
       frames: analysis.frames.length,
       notNested: analysis.not_nested,
       calleesExecuted: analysis.callees_executed,
@@ -106,9 +114,7 @@ async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: n
     }
 
     const share =
-      typeof body?.share === "string"
-        ? nestedShare(body.share, network, txHash, analysis.root_only_gas - analysis.nested_gas)
-        : undefined
+      typeof body?.share === "string" ? nestedShare(body.share, network, txHash, analysis) : undefined
     const response: NestedResponse = { analysis, share }
     return Response.json(response)
   } catch (e) {
@@ -116,4 +122,10 @@ async function analyzeNested(request: NextRequest, run: AnalyzerRun, deadline: n
     console.error("nested analyze failed", e)
     return failRun(run, 500, "Analysis failed unexpectedly")
   }
+}
+
+function outcomeError(outcome: { kind: "rpc" | "too_large" | "analysis" | "timeout" | "crashed"; message: string }): AnalyzerError {
+  if (outcome.kind === "too_large") return traceTooLarge(`RPC error: ${outcome.message}`)
+  if (outcome.kind === "crashed") console.error("nested analyzer worker crashed", outcome.message)
+  return new AnalyzerError(OUTCOME_STATUS[outcome.kind], outcome.kind === "crashed" ? "Analysis failed unexpectedly" : outcome.message)
 }

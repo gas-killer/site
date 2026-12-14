@@ -33,9 +33,11 @@ describe("example analyses", () => {
 
   it("counts what nesting gains over the target alone", async () => {
     const { response, nested } = await EXAMPLE_ANALYSES.securitize()
-    const alone = gasKillerEstimate(response.result)
+    const { checked_alone_gas, root_only_gas, nested_gas } = nested!.analysis
+    // Nesting's gain applies to the target alone with reads checked, not to the pinned estimate.
     expect(gasKillerEstimate(response.result, nested!.analysis)).toBe(
-      alone - (nested!.analysis.root_only_gas - nested!.analysis.nested_gas),
+      checked_alone_gas! + response.result.signature_verification_gas - (root_only_gas - nested_gas),
     )
+    expect(response.tx.gasUsed - gasKillerEstimate(response.result, nested!.analysis)).toBe(696_469)
   })
 })
