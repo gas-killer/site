@@ -90,6 +90,7 @@ async function analyze(request: NextRequest, run: AnalyzerRun, deadline: number)
         estimate,
         gasPrice: info.effectiveGasPrice.toString(),
         nested: false,
+        pinned: analysis.result.pin_all_reads === true,
       }),
       tx: {
         hash: txHash,
@@ -261,11 +262,9 @@ async function fromTrace(
     // The prestate form, when the call has one, stands in as it did before reads were pinned.
     const fallback = await pre()
     if (fallback.result) return { result: fallback.result, method: "prestate", prestateSkipped: null, pinnedError }
-    if (!bytes) {
-      // A crashed worker took the trace with it; fetch it again if there's time. A timed-out one used the time up.
-      if (failed?.kind === "timeout" || deadline - Date.now() < MIN_TRACE_WORK_MS) throw outcomeError(failed!)
-      bytes = await fetchTrace(url, txHash, deadline - Date.now() - MIN_ANALYSIS_MS)
-    }
+    // A timed-out worker used the time up, and a crashed one, most likely out of memory, would crash again on the
+    // same trace; either took the trace with it.
+    if (!bytes) throw outcomeError(failed!)
     // A pinned run that failed late may have left no time to check the reads.
     if (deadline - Date.now() < MIN_ANALYSIS_MS) throw new AnalyzerError(504, "Analyzing this transaction took too long.")
     const checked = await analyze(bytes, false)
